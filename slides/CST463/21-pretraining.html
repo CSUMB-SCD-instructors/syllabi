@@ -213,7 +213,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-11-29 22:47" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-11-30 09:29" class="quarto-title-block center">
   <h1 class="title">Pretraining and Adapting Language Models</h1>
   <p class="subtitle">Advanced Machine Learning</p>
 
@@ -237,8 +237,9 @@ Sam Ogden
 <li>Explain how a language model is pretrained: predict the next token, with the text itself as the label</li>
 <li>Describe, intuitively, how subword tokenization (byte-pair encoding) builds a vocabulary</li>
 <li>Compute and interpret perplexity</li>
-<li>Distinguish the two senses of “pretrained”: a CNN backbone (12, 13) versus a pretrained language model</li>
-<li>Compare fine-tuning, prompting and instruction tuning as ways to adapt a pretrained model</li>
+<li>Place a pretrained language model next to a pretrained CNN and an autoencoder: what is shared, and what is new</li>
+<li>Explain how temperature and top-k or top-p shape the text a model generates</li>
+<li>Compare prompting and fine-tuning, and write a task as text for either</li>
 </ul>
 <!--
 OUTLINE ONLY. Agreed with Sam; nothing is drafted yet. Follows 20 (the transformer: block, encoder, decoder, three designs) and 14 to 16 (tokens, the generation loop).
@@ -276,8 +277,9 @@ Progress tracker:
 ## Where we are {.section}                              [drafted, reworked after Sam's first look] ~5 min    (OVERVIEW only, no re-teaching of training: what we have so far; problem: plenty of text but few examples of the task; Big Idea: learn about words first, then the job; the two phases; where a language model fits: a Venn diagram, between a pretrained CNN (pretrain once, reuse) and an autoencoder (the data is its own target), and unlike either the result is a whole model. The details of the differences belong in the Pretraining section)
 ## Modern tokenization {.section}                       [drafted, not yet reviewed] ~5 min    (3 slides: problem, words too coarse and letters too fine; Big Idea: frequent letter sequences get their own token, rare words are spelled from smaller pieces; Example: one way to do it, byte-pair encoding, five merges; Example: a real tokenizer (tiktoken cl100k_base output on "The quokka walked 1234 steps, unhappily.", 40 characters to 14 tokens, hard-coded in the cell); When the tokenizer is built: once, before pretraining, on a text sample, then fixed through pretraining, post-training and use on forms of walk and talk, computed by hand-check of a BPE run. Cut from the plan: a separate "what it means" slide on odd splits, numbers and spelling, which can be said aloud or added if wanted)
 ## Pretraining {.section}                               [drafted, restructured after Sam's first look] ~13 min (same next-token training as the recurrent models, stated once; then the one new thing, perplexity: problem (comparing models), Big Idea (score a model by how many words it is choosing between; the calculation gets its own slide: correct word's probability, average -ln p, exp), Example, what it looks like (three bar charts: perplexity 1, 4, 20); then the PyTorch step; masked-word pretraining; what it teaches, incl. knowledge cutoff. Cost folded into a bullet)
-## Post-training and prompting {.section}               [not drafted] ~20 min   (post-training = changing the weights to give the model a task: problem: a base model continues text, it does not follow instructions; Big Idea: start from the pretrained weights; fine-tuning, freezing, brief parameter-efficient methods; instruction tuning; teaser: preference tuning, 24. Prompting changes NO weights, so it is not post-training: zero-shot, few-shot, in-context; choosing between prompting, fine-tuning and training from scratch)
-## Summary {.section}                                   [not drafted] ~4 min    (recap table, key ideas, where this goes next: 22 scale and evaluation, tiny transformer lab)
+## Picking the next word {.section}                     [drafted, not yet reviewed] ~12 min (added at Sam's request; temperature was deferred from 16. Problem: safe vs surprising; Big Idea: reshape the probabilities before sampling; the temperature formula (Sam: numbers need a formula first); Example: temperature table; top-k and top-p with a bar chart; PyTorch)
+## Post-training and prompting {.section}               [drafted, in review] ~16 min (NO Big Idea slide, by Sam's choice: the overview of the two ways plays that role. Order: problem, a base model only continues text; overview, two ways: prompting changes the input, fine-tuning changes the weights, and they combine; prompting first as scaffolding, then fine-tuning when prompting is not reliable enough; then three 'Structuring tasks:' slides (every task is text; chat is a template; tools are text too), placed right after the overview because the format serves BOTH prompting and fine-tuning (Sam); the title prefix marks them as a subsection, no Big Idea; then titles prefixed 'Prompting:' and 'Fine-tuning:'; fine-tuning with a pair figure; fine-tuning in PyTorch (cut candidate); from base model to chat assistant: fine-tuning on instructions then preference tuning, RL preview; prompting, zero- and few-shot; choosing table. The original plan was   (post-training = changing the weights to give the model a task: problem: a base model continues text, it does not follow instructions; Big Idea: start from the pretrained weights; fine-tuning, freezing, brief parameter-efficient methods; instruction tuning; teaser: preference tuning, 24. Prompting changes NO weights, so it is not post-training: zero-shot, few-shot, in-context; choosing between prompting, fine-tuning and training from scratch)
+## Summary {.section}                                   [drafted, not yet reviewed] ~4 min    (recap table, key ideas, where this goes next: RL, then RLHF and constitutional AI. Perplexity order changed by Sam: Big Idea, Perplexity (defines it), what it looks like, then the Example)
 
 Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, the training step in PyTorch.
 -->
@@ -322,7 +324,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-problem-lots-of-text-little-task-data" class="slide level2">
 <h2>The problem: lots of text, little task data</h2>
-<div id="afd09bca" class="cell" data-execution_count="2">
+<div id="62d1315a" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -345,7 +347,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-two-phases" class="slide level2">
 <h2>The two phases</h2>
-<div id="c479230c" class="cell" data-execution_count="3">
+<div id="b14c9861" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -361,7 +363,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="where-a-language-model-fits" class="slide level2">
 <h2>Where a language model fits</h2>
-<div id="448974b1" class="cell" data-execution_count="4">
+<div id="4d15fed0" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -382,7 +384,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-problem-words-are-too-coarse-letters-too-fine" class="slide level2">
 <h2>The problem: words are too coarse, letters too fine</h2>
-<div id="8eb49028" class="cell" data-execution_count="5">
+<div id="424fe8c2" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -460,7 +462,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="example-a-real-tokenizer" class="slide level2">
 <h2>Example: a real tokenizer</h2>
-<div id="f295b1a2" class="cell" data-execution_count="7">
+<div id="21494e83" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -477,7 +479,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="when-the-tokenizer-is-built" class="slide level2">
 <h2>When the tokenizer is built</h2>
-<div id="1ae6532c" class="cell" data-execution_count="8">
+<div id="0acb2210" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -498,7 +500,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-same-next-token-training" class="slide level2">
 <h2>The same next-token training</h2>
-<div id="bc28af44" class="cell" data-execution_count="9">
+<div id="4795b565" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -515,7 +517,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-problem-comparing-language-models" class="slide level2">
 <h2>The problem: comparing language models</h2>
-<div id="c57e1534" class="cell" data-execution_count="10">
+<div id="fd995bc4" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -536,13 +538,30 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 <p>Score a model by how many words it is choosing between. Fewer is better.</p>
 </div>
 </section>
-<section id="calculating-perplexity" class="slide level2">
-<h2>Calculating perplexity</h2>
+<section id="perplexity" class="slide level2">
+<h2>Perplexity</h2>
 <ul>
+<li><strong>Perplexity</strong> turns the loss into a count: how many words the model is choosing between, on average</li>
 <li>At each position in a text, take <span class="math inline">p_t</span>: the probability the model gave to the word that <strong>actually came next</strong></li>
 <li>Average the loss over the whole text, all <span class="math inline">T</span> positions: <span class="math inline">\text{loss} = \frac{1}{T}\sum_{t} -\ln p_t</span></li>
 <li>Perplexity is <span class="math inline">e^{\text{loss}}</span></li>
 <li>Only the probability of the word that came next counts, not the model’s top pick. If it got <span class="math inline">p = \frac{1}{4}</span>, the model acted as if choosing among 4 words</li>
+</ul>
+</section>
+<section id="what-perplexity-looks-like" class="slide level2">
+<h2>What perplexity looks like</h2>
+<div id="6c5f1d19" class="cell" data-execution_count="11">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-12-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="242"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Lower is better.</strong> Perplexity <span class="math inline">N</span> means the probability is spread evenly over <span class="math inline">N</span> words. A model with random weights is at about the vocabulary size</li>
+<li>Training drives it down, and it is measured on held-out text, like any loss. Compare models only when they use the same tokens and text</li>
 </ul>
 </section>
 <section id="example-from-loss-to-perplexity" class="slide level2 smaller">
@@ -600,26 +619,10 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 <li>So the model acts as if choosing among about 4 words at each step</li>
 </ul>
 </section>
-<section id="what-perplexity-looks-like" class="slide level2">
-<h2>What perplexity looks like</h2>
-<div id="0d0f1404" class="cell" data-execution_count="11">
-<div class="cell-output cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-12-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="242"></p>
-</figure>
-</div>
-</div>
-</div>
-<ul>
-<li><strong>Lower is better.</strong> Perplexity <span class="math inline">N</span> means the probability is spread evenly over <span class="math inline">N</span> words. A model with random weights is at about the vocabulary size</li>
-<li>Training drives it down, and it is measured on held-out text, like any loss. Compare models only when they use the same tokens and text</li>
-</ul>
-</section>
 <section id="pretraining-in-pytorch" class="slide level2">
 <h2>Pretraining in PyTorch</h2>
 <style>#pretraining-in-pytorch pre code { max-height: none; }</style>
-<div id="75848264" class="cell" data-execution_count="12">
+<div id="46e137ca" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a>tokens <span class="op">=</span> batch                                  <span class="co"># (batch, length): token ids from the tokenizer</span></span>
 <span id="cb1-2"><a href=""></a></span>
 <span id="cb1-3"><a href=""></a>inputs <span class="op">=</span> tokens[:, :<span class="op">-</span><span class="dv">1</span>]                         <span class="co"># every token except the last</span></span>
@@ -645,7 +648,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="masked-word-pretraining" class="slide level2">
 <h2>Masked-word pretraining</h2>
-<div id="bd6464c6" class="cell" data-execution_count="13">
+<div id="63a6d5d4" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -670,11 +673,438 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 <li>This is the expensive phase of training</li>
 </ul>
 </section>
+<section id="picking-the-next-word" class="slide level2 section">
+<h2>Picking the next word</h2>
+<p>From probabilities to text</p>
+</section>
+<section id="the-problem-the-safe-word-or-a-surprising-one" class="slide level2">
+<h2>The problem: the safe word or a surprising one?</h2>
+<div id="172a65d4" class="cell" data-execution_count="14">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-15-output-1.png" class="quarto-figure quarto-figure-center" width="1168" height="231"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Always taking the most likely word is safe, but it repeats itself and is dull</li>
+<li>Sampling from all the probabilities gives variety, but sometimes picks an unlikely word, and one bad word sends the rest off course</li>
+<li>Can we choose how adventurous the model is?</li>
+</ul>
+</section>
+<section id="the-big-idea-3" class="slide level2">
+<h2>The Big Idea</h2>
+<div class="big-idea">
+<p>Reshape the probabilities before sampling: sharper for safe choices, flatter for variety.</p>
+</div>
+</section>
+<section id="temperature-scaling-the-scores" class="slide level2">
+<h2>Temperature: scaling the scores</h2>
+<p><span class="math display">
+p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\frac{z}{T}\right)_i
+</span></p>
+<ul>
+<li>The model gives every word in the vocabulary a score <span class="math inline">z_i</span> (a logit), and softmax turns the scores into probabilities <span class="math inline">p_i</span></li>
+<li>The <strong>temperature</strong> <span class="math inline">T</span> divides every score before the softmax. <span class="math inline">T = 1</span> is the plain softmax we have used all along</li>
+<li><span class="math inline">T &lt; 1</span> stretches the gaps between scores, so the top word gains. <span class="math inline">T &gt; 1</span> shrinks the gaps, so the words even out</li>
+</ul>
+</section>
+<section id="example-temperature" class="slide level2">
+<h2>Example: temperature</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Next word after “The cat sat on the”</th>
+<th>Score <span class="math inline">z</span></th>
+<th><span class="math inline">T = 0.5</span></th>
+<th><span class="math inline">T = 1</span></th>
+<th><span class="math inline">T = 2</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>mat</td>
+<td>2.0</td>
+<td>0.84</td>
+<td>0.61</td>
+<td>0.43</td>
+</tr>
+<tr class="even">
+<td>floor</td>
+<td>1.0</td>
+<td>0.11</td>
+<td>0.22</td>
+<td>0.26</td>
+</tr>
+<tr class="odd">
+<td>sofa</td>
+<td>0.5</td>
+<td>0.04</td>
+<td>0.14</td>
+<td>0.21</td>
+</tr>
+<tr class="even">
+<td>moon</td>
+<td>−1.0</td>
+<td>&lt;0.01</td>
+<td>0.03</td>
+<td>0.10</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The order never changes, only how far apart the probabilities are</li>
+<li><span class="math inline">T</span> near 0 always picks the top word. A very high <span class="math inline">T</span> is close to picking at random</li>
+</ul>
+</section>
+<section id="cutting-off-the-unlikely-words" class="slide level2">
+<h2>Cutting off the unlikely words</h2>
+<div id="3307eb6c" class="cell" data-execution_count="15">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-16-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="251"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Top-k</strong> keeps the <span class="math inline">k</span> most likely words. <strong>Top-p</strong> keeps the most likely words until they add up to <span class="math inline">p</span>, here 0.9</li>
+<li>The kept probabilities are rescaled to add up to 1, then we sample. This works together with temperature</li>
+</ul>
+</section>
+<section id="picking-the-next-word-in-pytorch" class="slide level2">
+<h2>Picking the next word in PyTorch</h2>
+<style>#picking-the-next-word-in-pytorch pre code { max-height: none; }</style>
+<div id="e1ef836a" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a>logits <span class="op">=</span> model(tokens)[:, <span class="op">-</span><span class="dv">1</span>, :]                    <span class="co"># scores for the next word: (batch, vocab_size)</span></span>
+<span id="cb2-2"><a href=""></a></span>
+<span id="cb2-3"><a href=""></a>logits <span class="op">=</span> logits <span class="op">/</span> temperature                       <span class="co"># 1. sharpen (T &lt; 1) or flatten (T &gt; 1)</span></span>
+<span id="cb2-4"><a href=""></a></span>
+<span id="cb2-5"><a href=""></a>top_values, top_ids <span class="op">=</span> torch.topk(logits, k<span class="op">=</span><span class="dv">50</span>)      <span class="co"># 2. keep the k highest scores</span></span>
+<span id="cb2-6"><a href=""></a>probs <span class="op">=</span> torch.softmax(top_values, dim<span class="op">=-</span><span class="dv">1</span>)           <span class="co"># probabilities over those k that add to 1</span></span>
+<span id="cb2-7"><a href=""></a></span>
+<span id="cb2-8"><a href=""></a>choice <span class="op">=</span> torch.multinomial(probs, num_samples<span class="op">=</span><span class="dv">1</span>)    <span class="co"># 3. sample one of the k</span></span>
+<span id="cb2-9"><a href=""></a>next_token <span class="op">=</span> top_ids.gather(<span class="op">-</span><span class="dv">1</span>, choice)             <span class="co"># its id in the full vocabulary</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Always picking the top word is the same code with <code>argmax</code> in place of the sample</li>
+<li>Many chat apps and APIs expose temperature and top-p as settings</li>
+</ul>
+</section>
 <section id="post-training-and-prompting" class="slide level2 section">
 <h2>Post-training and prompting</h2>
+<p>Giving a base model a job</p>
+</section>
+<section id="the-problem-a-base-model-only-continues-text" class="slide level2">
+<h2>The problem: a base model only continues text</h2>
+<div id="a1020695" class="cell" data-execution_count="17">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-18-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>A base model predicts plausible next text. After a question, plausible text is often more questions</li>
+<li>We want it to answer, follow instructions, and stay on the task</li>
+<li>How do we teach a task, and how to solve it?</li>
+</ul>
+</section>
+<section id="two-ways-to-give-a-base-model-a-job" class="slide level2">
+<h2>Two ways to give a base model a job</h2>
+<div id="bf5ca4bb" class="cell" data-execution_count="18">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-19-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Prompting</strong> changes no weights: the task, and maybe a few examples, go into the start of the text</li>
+<li><strong>Fine-tuning</strong> trains the model further on the responses we want. Labs use it to post-train chat assistants, and we can use it for our own task</li>
+<li>They combine: a chat assistant was fine-tuned by its lab, and then we prompt it</li>
+</ul>
+</section>
+<section id="structuring-tasks-every-task-is-text" class="slide level2 smaller">
+<h2>Structuring tasks: every task is text</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Prompt</th>
+<th>Response</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sentiment</td>
+<td><code>Review: The food was cold. Sentiment:</code></td>
+<td><code>negative</code></td>
+</tr>
+<tr class="even">
+<td>Translation</td>
+<td><code>English: cat  French:</code></td>
+<td><code>chat</code></td>
+</tr>
+<tr class="odd">
+<td>Question answering</td>
+<td><code>Q: What is the capital of France?  A:</code></td>
+<td><code>Paris</code></td>
+</tr>
+<tr class="even">
+<td>Summarizing</td>
+<td><code>Text: &lt;an article&gt;  Summary:</code></td>
+<td><code>&lt;a short summary&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Any task with a text answer becomes a prompt and a response, so one model can do many tasks. Even a class label is just a word to predict</li>
+<li>Both ways use this format. <strong>Prompting</strong>: we write the prompt and the model writes the response. <strong>Fine-tuning</strong>: we train on many such pairs</li>
+</ul>
+</section>
+<section id="structuring-tasks-chat-is-a-template" class="slide level2">
+<h2>Structuring tasks: chat is a template</h2>
+<div id="595a7f85" class="cell" data-execution_count="19">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-20-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>A chat is one long text. Special tokens mark who is speaking, and their names vary from model to model</li>
+<li>Chat assistants are fine-tuned on chats in this format, so they expect it. Apps fill in the template for us</li>
+<li>The <strong>system prompt</strong> is just prompting: text at the start that every reply can see</li>
+</ul>
+</section>
+<section id="structuring-tasks-tools-are-text-too" class="slide level2">
+<h2>Structuring tasks: tools are text too</h2>
+<div id="78b9f5d2" class="cell" data-execution_count="20">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-21-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The model only ever writes text. A program watches for the tool-call markers, runs the tool, and adds the result to the text</li>
+<li>The model then continues with the result in front of it. It learns when to call a tool by fine-tuning on examples like this</li>
+</ul>
+</section>
+<section id="prompting-change-the-input-not-the-weights" class="slide level2">
+<h2>Prompting: change the input, not the weights</h2>
+<div id="1af661af" class="cell" data-execution_count="21">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-22-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Write the job into the start of the text, and the model continues it. <strong>No weights change</strong></li>
+<li>It works because pretraining text is full of patterns like this: lists, translations, questions and answers</li>
+<li><strong>Zero-shot</strong> describes the task, <strong>few-shot</strong> adds examples. Neither is always reliable, which is where fine-tuning comes in</li>
+</ul>
+</section>
+<section id="fine-tuning-more-training-new-data" class="slide level2">
+<h2>Fine-tuning: more training, new data</h2>
+<div id="f9233350" class="cell" data-execution_count="22">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-23-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Fine-tuning is the pretraining loop again, starting from the pretrained weights. Each example is a prompt and a response that people wrote or chose</li>
+<li>The loss counts only the response, so the model learns to answer instead of continuing the prompt</li>
+<li>Fine-tuning is the main technique of post-training. It is also what we call adapting a model to our own task</li>
+</ul>
+</section>
+<section id="fine-tuning-the-code-in-pytorch" class="slide level2">
+<h2>Fine-tuning: the code in PyTorch</h2>
+<style>#fine-tuning-the-code-in-pytorch pre code { max-height: none; }</style>
+<div id="4b3d1114" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a>model.load_state_dict(torch.load(<span class="st">"base_model.pt"</span>))            <span class="co"># start from the pretrained weights</span></span>
+<span id="cb3-2"><a href=""></a>optimizer <span class="op">=</span> torch.optim.AdamW(model.parameters(), lr<span class="op">=</span><span class="fl">1e-5</span>)    <span class="co"># small steps, to keep what it learned</span></span>
+<span id="cb3-3"><a href=""></a></span>
+<span id="cb3-4"><a href=""></a>inputs <span class="op">=</span> tokens[:, :<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb3-5"><a href=""></a>targets <span class="op">=</span> tokens[:, <span class="dv">1</span>:].clone()</span>
+<span id="cb3-6"><a href=""></a>targets[<span class="op">~</span>is_response[:, <span class="dv">1</span>:]] <span class="op">=</span> <span class="op">-</span><span class="dv">100</span>                           <span class="co"># no loss on the prompt</span></span>
+<span id="cb3-7"><a href=""></a></span>
+<span id="cb3-8"><a href=""></a>logits <span class="op">=</span> model(inputs)</span>
+<span id="cb3-9"><a href=""></a></span>
+<span id="cb3-10"><a href=""></a>loss <span class="op">=</span> F.cross_entropy(</span>
+<span id="cb3-11"><a href=""></a>    logits.reshape(<span class="op">-</span><span class="dv">1</span>, vocab_size),</span>
+<span id="cb3-12"><a href=""></a>    targets.reshape(<span class="op">-</span><span class="dv">1</span>),</span>
+<span id="cb3-13"><a href=""></a>    ignore_index<span class="op">=-</span><span class="dv">100</span>,                                        <span class="co"># skip the positions marked -100</span></span>
+<span id="cb3-14"><a href=""></a>)</span>
+<span id="cb3-15"><a href=""></a></span>
+<span id="cb3-16"><a href=""></a>loss.backward()</span>
+<span id="cb3-17"><a href=""></a>optimizer.step()</span>
+<span id="cb3-18"><a href=""></a>optimizer.zero_grad()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Compared with pretraining, three things change: the starting weights, the data, and which positions count in the loss</li>
+</ul>
+</section>
+<section id="fine-tuning-from-base-model-to-chat-assistant" class="slide level2">
+<h2>Fine-tuning: from base model to chat assistant</h2>
+<div id="5fe4deb3" class="cell" data-execution_count="24">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-25-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Fine-tuning on many kinds of instructions</strong> teaches the model to answer whatever it is asked, not just one task</li>
+<li><strong>Preference tuning</strong> teaches which answers people prefer: they compare answers, and the model is tuned toward the better ones. It uses reinforcement learning</li>
+</ul>
+</section>
+<section id="choosing-between-them" class="slide level2">
+<h2>Choosing between them</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Prompting</th>
+<th>Fine-tuning</th>
+<th>Training from scratch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Changes the weights?</strong></td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes, all of them from random</td>
+</tr>
+<tr class="even">
+<td><strong>Needs</strong></td>
+<td>A few examples in the prompt</td>
+<td>A set of prompt and response pairs</td>
+<td>A huge amount of text</td>
+</tr>
+<tr class="odd">
+<td><strong>Try it when</strong></td>
+<td>First, because it is quick and free to change</td>
+<td>Prompting is not reliable or consistent enough</td>
+<td>Almost never</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="summary" class="slide level2 section">
 <h2>Summary</h2>
+</section>
+<section id="recap-what-each-piece-is-for" class="slide level2 smaller">
+<h2>Recap: what each piece is for</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>Problem</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pretraining</td>
+<td>Lots of text, little task data</td>
+<td>Next-word training on plain text, giving a base model</td>
+</tr>
+<tr class="even">
+<td>Tokenizer</td>
+<td>Words too coarse, letters too fine</td>
+<td>Merges frequent pieces into tokens, once, before training</td>
+</tr>
+<tr class="odd">
+<td>Perplexity</td>
+<td>What does the loss mean?</td>
+<td><span class="math inline">e^{\text{loss}}</span>: how many words the model is choosing between</td>
+</tr>
+<tr class="even">
+<td>Masked words</td>
+<td>An encoder sees the whole input</td>
+<td>Hide some words and predict them</td>
+</tr>
+<tr class="odd">
+<td>Temperature, top-k, top-p</td>
+<td>The safe word or a surprising one</td>
+<td>Reshape the probabilities before sampling</td>
+</tr>
+<tr class="even">
+<td>Prompting</td>
+<td>A base model only continues text</td>
+<td>Put the job in the input. No weights change</td>
+</tr>
+<tr class="odd">
+<td>Fine-tuning</td>
+<td>Prompting is not reliable enough</td>
+<td>Train further on prompt and response pairs</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="recap-key-ideas" class="slide level2">
+<h2>Recap: key ideas</h2>
+<ul>
+<li>Training happens in two phases. <strong>Pretraining</strong> on plain text gives a base model, and <strong>post-training</strong> gives it a job. The base model is already a whole model that can generate</li>
+<li>The <strong>tokenizer</strong> is built once, before pretraining, by merging the most frequent pairs, and is fixed from then on</li>
+<li><strong>Perplexity</strong> is <span class="math inline">e^{\text{loss}}</span>, the number of words the model is choosing between. Lower is better</li>
+<li><strong>Temperature</strong> divides the scores before the softmax. <strong>Top-k</strong> and <strong>top-p</strong> drop the unlikely words</li>
+<li><strong>Prompting</strong> changes the input, and <strong>fine-tuning</strong> changes the weights. Both write the task as text, and prompting is the one to try first</li>
+</ul>
+</section>
+<section id="where-this-goes-next" class="slide level2">
+<h2>Where this goes next</h2>
+<ul>
+<li>The last step to a chat assistant, preference tuning, uses <strong>reinforcement learning</strong>: learning from a score instead of from a right answer</li>
+<li>Next, we build reinforcement learning up from the start, then use it to tune language models with human feedback (RLHF) and with written principles (constitutional AI)</li>
+<li>Not covered here: the cost and scale of pretraining, cheaper ways to fine-tune, and how to evaluate a language model</li>
+</ul>
 
 </section>
     </div>
