@@ -213,7 +213,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-11-30 09:29" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-11-30 09:55" class="quarto-title-block center">
   <h1 class="title">Pretraining and Adapting Language Models</h1>
   <p class="subtitle">Advanced Machine Learning</p>
 
@@ -275,7 +275,7 @@ Progress tracker:
 
 ## Title + Learning objectives                          [drafted]     ~2 min
 ## Where we are {.section}                              [drafted, reworked after Sam's first look] ~5 min    (OVERVIEW only, no re-teaching of training: what we have so far; problem: plenty of text but few examples of the task; Big Idea: learn about words first, then the job; the two phases; where a language model fits: a Venn diagram, between a pretrained CNN (pretrain once, reuse) and an autoencoder (the data is its own target), and unlike either the result is a whole model. The details of the differences belong in the Pretraining section)
-## Modern tokenization {.section}                       [drafted, not yet reviewed] ~5 min    (3 slides: problem, words too coarse and letters too fine; Big Idea: frequent letter sequences get their own token, rare words are spelled from smaller pieces; Example: one way to do it, byte-pair encoding, five merges; Example: a real tokenizer (tiktoken cl100k_base output on "The quokka walked 1234 steps, unhappily.", 40 characters to 14 tokens, hard-coded in the cell); When the tokenizer is built: once, before pretraining, on a text sample, then fixed through pretraining, post-training and use on forms of walk and talk, computed by hand-check of a BPE run. Cut from the plan: a separate "what it means" slide on odd splits, numbers and spelling, which can be said aloud or added if wanted)
+## Modern tokenization {.section}                       [drafted; image-tokenizing slide added at Sam's request (patches as in ViT, codebook as in VQ-VAE; cut candidate)] ~5 min    (3 slides: problem, words too coarse and letters too fine; Big Idea: frequent letter sequences get their own token, rare words are spelled from smaller pieces; Example: one way to do it, byte-pair encoding, five merges; Example: a real tokenizer (tiktoken cl100k_base output on "The quokka walked 1234 steps, unhappily.", 40 characters to 14 tokens, hard-coded in the cell); When the tokenizer is built: once, before pretraining, on a text sample, then fixed through pretraining, post-training and use on forms of walk and talk, computed by hand-check of a BPE run. Cut from the plan: a separate "what it means" slide on odd splits, numbers and spelling, which can be said aloud or added if wanted)
 ## Pretraining {.section}                               [drafted, restructured after Sam's first look] ~13 min (same next-token training as the recurrent models, stated once; then the one new thing, perplexity: problem (comparing models), Big Idea (score a model by how many words it is choosing between; the calculation gets its own slide: correct word's probability, average -ln p, exp), Example, what it looks like (three bar charts: perplexity 1, 4, 20); then the PyTorch step; masked-word pretraining; what it teaches, incl. knowledge cutoff. Cost folded into a bullet)
 ## Picking the next word {.section}                     [drafted, not yet reviewed] ~12 min (added at Sam's request; temperature was deferred from 16. Problem: safe vs surprising; Big Idea: reshape the probabilities before sampling; the temperature formula (Sam: numbers need a formula first); Example: temperature table; top-k and top-p with a bar chart; PyTorch)
 ## Post-training and prompting {.section}               [drafted, in review] ~16 min (NO Big Idea slide, by Sam's choice: the overview of the two ways plays that role. Order: problem, a base model only continues text; overview, two ways: prompting changes the input, fine-tuning changes the weights, and they combine; prompting first as scaffolding, then fine-tuning when prompting is not reliable enough; then three 'Structuring tasks:' slides (every task is text; chat is a template; tools are text too), placed right after the overview because the format serves BOTH prompting and fine-tuning (Sam); the title prefix marks them as a subsection, no Big Idea; then titles prefixed 'Prompting:' and 'Fine-tuning:'; fine-tuning with a pair figure; fine-tuning in PyTorch (cut candidate); from base model to chat assistant: fine-tuning on instructions then preference tuning, RL preview; prompting, zero- and few-shot; choosing table. The original plan was   (post-training = changing the weights to give the model a task: problem: a base model continues text, it does not follow instructions; Big Idea: start from the pretrained weights; fine-tuning, freezing, brief parameter-efficient methods; instruction tuning; teaser: preference tuning, 24. Prompting changes NO weights, so it is not post-training: zero-shot, few-shot, in-context; choosing between prompting, fine-tuning and training from scratch)
@@ -324,7 +324,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-problem-lots-of-text-little-task-data" class="slide level2">
 <h2>The problem: lots of text, little task data</h2>
-<div id="62d1315a" class="cell" data-execution_count="2">
+<div id="8f064224" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -347,7 +347,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-two-phases" class="slide level2">
 <h2>The two phases</h2>
-<div id="b14c9861" class="cell" data-execution_count="3">
+<div id="d9a9147f" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -363,7 +363,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="where-a-language-model-fits" class="slide level2">
 <h2>Where a language model fits</h2>
-<div id="4d15fed0" class="cell" data-execution_count="4">
+<div id="3429b0b8" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -384,7 +384,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-problem-words-are-too-coarse-letters-too-fine" class="slide level2">
 <h2>The problem: words are too coarse, letters too fine</h2>
-<div id="424fe8c2" class="cell" data-execution_count="5">
+<div id="91c0ea08" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -462,7 +462,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="example-a-real-tokenizer" class="slide level2">
 <h2>Example: a real tokenizer</h2>
-<div id="21494e83" class="cell" data-execution_count="7">
+<div id="31a21bce" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -479,7 +479,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="when-the-tokenizer-is-built" class="slide level2">
 <h2>When the tokenizer is built</h2>
-<div id="0acb2210" class="cell" data-execution_count="8">
+<div id="37d5ba9a" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -494,17 +494,34 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 <li>The model’s embedding table has one row per token, so changing the tokenizer later would break it</li>
 </ul>
 </section>
+<section id="tokenizing-other-things-images" class="slide level2">
+<h2>Tokenizing other things: images</h2>
+<div id="2d5d2b49" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-10-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="232"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Merging pairs fails here: pixels are continuous, so no two patches are ever exactly alike</li>
+<li><strong>Patches</strong>: turn each 16 × 16 square into a vector with a linear layer (one <code>nn.Conv2d</code>, kernel and stride 16). No vocabulary</li>
+<li><strong>Codebook</strong>: to <em>generate</em> images we need ids to predict. An autoencoder learns a set of patch vectors, and each patch gets the id of the nearest one</li>
+</ul>
+</section>
 <section id="pretraining" class="slide level2 section">
 <h2>Pretraining</h2>
 <p>The same training as before, with a new metric</p>
 </section>
 <section id="the-same-next-token-training" class="slide level2">
 <h2>The same next-token training</h2>
-<div id="4795b565" class="cell" data-execution_count="9">
+<div id="aaf83801" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-10-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-11-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
 </figure>
 </div>
 </div>
@@ -517,11 +534,11 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-problem-comparing-language-models" class="slide level2">
 <h2>The problem: comparing language models</h2>
-<div id="fd995bc4" class="cell" data-execution_count="10">
+<div id="c5de04f0" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-11-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="241"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-12-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="241"></p>
 </figure>
 </div>
 </div>
@@ -550,11 +567,11 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="what-perplexity-looks-like" class="slide level2">
 <h2>What perplexity looks like</h2>
-<div id="6c5f1d19" class="cell" data-execution_count="11">
+<div id="7c554605" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-12-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="242"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-13-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="242"></p>
 </figure>
 </div>
 </div>
@@ -622,7 +639,7 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 <section id="pretraining-in-pytorch" class="slide level2">
 <h2>Pretraining in PyTorch</h2>
 <style>#pretraining-in-pytorch pre code { max-height: none; }</style>
-<div id="46e137ca" class="cell" data-execution_count="12">
+<div id="785e53a0" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a>tokens <span class="op">=</span> batch                                  <span class="co"># (batch, length): token ids from the tokenizer</span></span>
 <span id="cb1-2"><a href=""></a></span>
 <span id="cb1-3"><a href=""></a>inputs <span class="op">=</span> tokens[:, :<span class="op">-</span><span class="dv">1</span>]                         <span class="co"># every token except the last</span></span>
@@ -648,11 +665,11 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="masked-word-pretraining" class="slide level2">
 <h2>Masked-word pretraining</h2>
-<div id="63a6d5d4" class="cell" data-execution_count="13">
+<div id="34d1dbb8" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-14-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-15-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
 </figure>
 </div>
 </div>
@@ -679,11 +696,11 @@ Cut candidates if long: parameter-efficient fine-tuning, the masked-word slide, 
 </section>
 <section id="the-problem-the-safe-word-or-a-surprising-one" class="slide level2">
 <h2>The problem: the safe word or a surprising one?</h2>
-<div id="172a65d4" class="cell" data-execution_count="14">
+<div id="7247809a" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-15-output-1.png" class="quarto-figure quarto-figure-center" width="1168" height="231"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-16-output-1.png" class="quarto-figure quarto-figure-center" width="1168" height="231"></p>
 </figure>
 </div>
 </div>
@@ -723,7 +740,7 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 </colgroup>
 <thead>
 <tr class="header">
-<th>Next word after “The cat sat on the”</th>
+<th>After “The cat sat on the”</th>
 <th>Score <span class="math inline">z</span></th>
 <th><span class="math inline">T = 0.5</span></th>
 <th><span class="math inline">T = 1</span></th>
@@ -764,15 +781,16 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 <ul>
 <li>The order never changes, only how far apart the probabilities are</li>
 <li><span class="math inline">T</span> near 0 always picks the top word. A very high <span class="math inline">T</span> is close to picking at random</li>
+<li>Temperature only matters when we <strong>sample</strong>. If we always take the top word, dividing by <span class="math inline">T</span> changes nothing</li>
 </ul>
 </section>
 <section id="cutting-off-the-unlikely-words" class="slide level2">
 <h2>Cutting off the unlikely words</h2>
-<div id="3307eb6c" class="cell" data-execution_count="15">
+<div id="ee533a44" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-16-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="251"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-17-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="251"></p>
 </figure>
 </div>
 </div>
@@ -785,7 +803,7 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 <section id="picking-the-next-word-in-pytorch" class="slide level2">
 <h2>Picking the next word in PyTorch</h2>
 <style>#picking-the-next-word-in-pytorch pre code { max-height: none; }</style>
-<div id="e1ef836a" class="cell" data-execution_count="16">
+<div id="170039ba" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a>logits <span class="op">=</span> model(tokens)[:, <span class="op">-</span><span class="dv">1</span>, :]                    <span class="co"># scores for the next word: (batch, vocab_size)</span></span>
 <span id="cb2-2"><a href=""></a></span>
 <span id="cb2-3"><a href=""></a>logits <span class="op">=</span> logits <span class="op">/</span> temperature                       <span class="co"># 1. sharpen (T &lt; 1) or flatten (T &gt; 1)</span></span>
@@ -807,11 +825,11 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 </section>
 <section id="the-problem-a-base-model-only-continues-text" class="slide level2">
 <h2>The problem: a base model only continues text</h2>
-<div id="a1020695" class="cell" data-execution_count="17">
+<div id="e679b4f1" class="cell" data-execution_count="18">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-18-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-19-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
 </figure>
 </div>
 </div>
@@ -824,11 +842,11 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 </section>
 <section id="two-ways-to-give-a-base-model-a-job" class="slide level2">
 <h2>Two ways to give a base model a job</h2>
-<div id="bf5ca4bb" class="cell" data-execution_count="18">
+<div id="76211e75" class="cell" data-execution_count="19">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-19-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-20-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
 </figure>
 </div>
 </div>
@@ -884,11 +902,11 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 </section>
 <section id="structuring-tasks-chat-is-a-template" class="slide level2">
 <h2>Structuring tasks: chat is a template</h2>
-<div id="595a7f85" class="cell" data-execution_count="19">
+<div id="7485bc5d" class="cell" data-execution_count="20">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-20-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-21-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
 </figure>
 </div>
 </div>
@@ -901,11 +919,11 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 </section>
 <section id="structuring-tasks-tools-are-text-too" class="slide level2">
 <h2>Structuring tasks: tools are text too</h2>
-<div id="78b9f5d2" class="cell" data-execution_count="20">
+<div id="afc4e0ca" class="cell" data-execution_count="21">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-21-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-22-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
 </figure>
 </div>
 </div>
@@ -917,11 +935,11 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 </section>
 <section id="prompting-change-the-input-not-the-weights" class="slide level2">
 <h2>Prompting: change the input, not the weights</h2>
-<div id="1af661af" class="cell" data-execution_count="21">
+<div id="0f438b2b" class="cell" data-execution_count="22">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-22-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-23-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
 </figure>
 </div>
 </div>
@@ -934,11 +952,11 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 </section>
 <section id="fine-tuning-more-training-new-data" class="slide level2">
 <h2>Fine-tuning: more training, new data</h2>
-<div id="f9233350" class="cell" data-execution_count="22">
+<div id="3c5880a2" class="cell" data-execution_count="23">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-23-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-24-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
 </figure>
 </div>
 </div>
@@ -952,7 +970,7 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 <section id="fine-tuning-the-code-in-pytorch" class="slide level2">
 <h2>Fine-tuning: the code in PyTorch</h2>
 <style>#fine-tuning-the-code-in-pytorch pre code { max-height: none; }</style>
-<div id="4b3d1114" class="cell" data-execution_count="23">
+<div id="ce2d72fb" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a>model.load_state_dict(torch.load(<span class="st">"base_model.pt"</span>))            <span class="co"># start from the pretrained weights</span></span>
 <span id="cb3-2"><a href=""></a>optimizer <span class="op">=</span> torch.optim.AdamW(model.parameters(), lr<span class="op">=</span><span class="fl">1e-5</span>)    <span class="co"># small steps, to keep what it learned</span></span>
 <span id="cb3-3"><a href=""></a></span>
@@ -978,11 +996,11 @@ p_i = \frac{e^{\frac{z_i}{T}}}{\sum_j e^{\frac{z_j}{T}}} = \text{softmax}\left(\
 </section>
 <section id="fine-tuning-from-base-model-to-chat-assistant" class="slide level2">
 <h2>Fine-tuning: from base model to chat assistant</h2>
-<div id="5fe4deb3" class="cell" data-execution_count="24">
+<div id="68068237" class="cell" data-execution_count="25">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="21-pretraining_files/figure-revealjs/cell-25-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
+<p><img data-src="21-pretraining_files/figure-revealjs/cell-26-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="260"></p>
 </figure>
 </div>
 </div>
