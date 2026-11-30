@@ -33,4 +33,5 @@ PDF handouts are available in [pdfs/](pdfs/).
 | Attention | beta | [Open](18-attention.html) | [PDF](pdfs/Attention.pdf) |
 | Self-attention | beta | [Open](19-self_attention.html) | [PDF](pdfs/Self-attention.pdf) |
 | The Transformer | beta | [Open](20-transformer.html) | [PDF](pdfs/The-Transformer.pdf) |
+| Pretraining and Adapting Language Models | beta | [Open](21-pretraining.html) | [PDF](pdfs/Pretraining-and-Adapting-Language-Models.pdf) |
 | CST463 Advanced Machine Learning | final | [Open](index.html) | [PDF](pdfs/CST463-Advanced-Machine-Learning.pdf) |
