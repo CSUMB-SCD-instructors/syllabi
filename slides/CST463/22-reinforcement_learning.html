@@ -213,7 +213,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-12-02 09:48" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-12-02 09:55" class="quarto-title-block center">
   <h1 class="title">Reinforcement Learning and Learning from Feedback</h1>
   <p class="subtitle">Advanced Machine Learning</p>
 
@@ -241,7 +241,7 @@ Sam Ogden
 <li>Describe how RLHF and constitutional AI tune a language model, and what can go wrong</li>
 </ul>
 <!--
-Drafted in full on 2026-12-01. Sections 1 and 2 reviewed by Sam; sections 3 onward not yet reviewed. Follows 21 (pretraining, prompting, fine-tuning; preference tuning was previewed as "it uses reinforcement learning").
+Drafted in full on 2026-12-01. Sections 1 to 5 reviewed by Sam (through 2026-12-02); 'What can go wrong' and the Summary not yet reviewed. Sam's editor has twice saved a stale copy over Claude's edits: check for lost edits before trusting the file. Follows 21 (pretraining, prompting, fine-tuning; preference tuning was previewed as "it uses reinforcement learning").
 
 Why this lecture exists: 21 ended at preference tuning, the last step from base model to chat assistant, and said it uses reinforcement learning. Sam wants RL built up COMPLETELY so students get a sense of RL overall, not just RLHF. RLHF and constitutional AI are the payoff at the end.
 
@@ -276,8 +276,8 @@ Progress tracker:
 ## What is reinforcement learning? {.section}         [reviewed by Sam] ~14 min (Sam: open with a real-world CHALLENGE, not "The problem": a self-driving car, many acceptable choices, hard to judge, results show later, ask students what training signal they would use; then the Big Idea and definition; then "A reward is not a loss" (Sam asked how a score differs from a loss and whether it needs many steps); situate; where used; then the multi-armed bandit as the one-step case: intro, the running-average update with explore/exploit and epsilon-greedy, Example with three machines, from one choice to a sequence. Sam's second look: the reward-vs-loss slide now contrasts who computes it, the target, the gradient (direction) and that a reward scores an OUTCOME; the three-way table became supervised vs reinforcement only (self-supervised folded into supervised, Sam does not lean on it), with no 'reward only at the end' row, and a note that many decisions in a row is not itself the difference. Exploration now lives HERE, so the Q-learning section reuses it instead of introducing it. Earlier plan below:    (Sam: NO "Where we are" section, since RL is a new kind of learning and ties back to earlier lectures only at the end; one line on the section page recalls that preference tuning uses RL, and the real tie-back is the RL for language models section. Problem: some goals have no right answer to copy, only a score afterwards (landing a lunar lander, winning a game, "was this answer good?"); Big Idea: try something, get a score, do more of what scored well; definition of reinforcement learning; situate it: supervised vs self-supervised vs reinforcement learning table (where the data comes from, what the signal is; RL makes its own data by acting); where it is used: games, robots and control, chat assistants)
 ## The RL setup {.section}                              [drafted, not yet reviewed] ~13 min   (challenge framing as in section 1; 'scaffolding' read as the environment code around the learner (Gymnasium's simulator, observations, rewards): CHECK with Sam that this is what he meant; Big Idea: the goal is the total of the rewards still to come; lunar lander as the running picture, scaffolding mention; agent, environment, state, action, reward, the loop; episode; return and discounting with a formula then an Example; policy; the grid world introduced for the numbers; Sam's first look: the lander table was cramped, so the reward got its own slide (table of events); 'Episodes and the return' needed more context, so it became three slides (episode timeline figure with the same rewards as the Example; the return and why discount; the formula), and the Example now says which episode and which step it is measured from. Sam then said the deck jumps to 'a reward is given' without saying how rewards train anything, so the section now ends with the loop in code (env.step) and 'How does the agent get better?', which names the two routes: values (section 3) and the policy directly (section 4). A fresh-eyes review pass then fixed clarity (goal/pit reward convention, logit step size, CAI 'mainly for harmlessness', AlphaGo and ChatGPT wording); cuts to reach ~70 min await Sam. RESTRUCTURE (Sam, 2026-12-02): too many filler slides in sections 1 and 2. Dropped the car challenge (Sam says it aloud); section 1 now OPENS with the bandit as the challenge, then RL, reward vs loss, the bandit update and Example, then 'from one choice to a sequence' (which absorbed 'where RL is used'; 'supervised vs RL' dropped). Section 2 uses the GRID from its first slide (challenge = the grid); the discounted-return Example is the grid path A-C-D-goal (G = 6.2 = V(A)); 'The loop in code' folded into the agent/environment slide. The LANDER now first appears at the end of section 3 as the bridge to the Q-network (Gymnasium = the scaffolding), so sections 4 and 5 can still use it)
 ## Value and Q-learning {.section}                      [drafted, Sam's first look applied] ~20 min   (Sam's first look: Big Idea reworded to his framing; value slide merged with the Bellman slide, with 'work backwards' as a boxed payoff; values Example says this is PLANNING (computed before playing, knowing the map) and why B is 8 despite the pit; Q styled as math in the title; best Q-table cells highlighted (.best span); the Q-learning equation gets its own slide with its parts in a table, then a separate slide compares it with the bandit; code moved AFTER the Examples, split into two slides with blank lines; the lander + DQN made an explicit bridge to section 4. Original plan: problem: a reward arrives late, which earlier moves deserve credit?; value of a state, value of an action (Q); the Q-learning update, formula first, then an Example on the grid; exploration reused from the bandit (epsilon-greedy), and the Q update shown as the bandit update plus a look ahead; a few episodes filling in the Q-table; mention that big state spaces replace the table with a network (DQN))
-## Learning a policy directly {.section}                [drafted, not yet reviewed] ~15 min   (problem: too many actions or states for a table, e.g. every possible next token; Big Idea: make actions that led to high reward more likely; REINFORCE as reward-weighted cross-entropy; PyTorch; a baseline to reduce noise)
-## RL for language models {.section}                    [drafted, not yet reviewed] ~18 min   (the language model is the policy, a token is an action, a response is an episode, the reward comes at the end; RLHF: people compare pairs, a reward model learns their preferences, the policy is tuned against it with a penalty for drifting from the fine-tuned model (PPO named); constitutional AI: a model judges against written principles instead of most human labels, plus a self-critique-and-revise fine-tuning stage)
+## Learning a policy directly {.section}                [Sam's first look applied] ~15 min   (Sam: challenge asks to improve the policy's weights directly, without values; 'Cross-entropy, written for RL' shows the rename instead of 'Recall' (students panic at 'recall' plus new notation); REINFORCE titled 'a slight modification to cross-entropy', with a payoff box that it turns rewards into a loss; 'basic', not 'simplest'; parentheses around every log of a probability; code reformatted with comment headers. Original plan: problem: too many actions or states for a table, e.g. every possible next token; Big Idea: make actions that led to high reward more likely; REINFORCE as reward-weighted cross-entropy; PyTorch; a baseline to reduce noise)
+## RL for language models {.section}                    [Sam's first look applied] ~18 min   (Sam: 'Two ways to get the reward' overview, then 'RLHF ...' and 'Constitutional AI ...' title prefixes as subsections (deck 21 pattern); step 2 split into what the reward model is (payoff: it stands in for the people), its loss with a parts table, and a lighter Example; step 3 split into the reward with a parts table, then what tuning does; CAI box says it is the same three steps with a model doing the people's work in steps 1 and 2. Original plan: the language model is the policy, a token is an action, a response is an episode, the reward comes at the end; RLHF: people compare pairs, a reward model learns their preferences, the policy is tuned against it with a penalty for drifting from the fine-tuned model (PPO named); constitutional AI: a model judges against written principles instead of most human labels, plus a self-critique-and-revise fine-tuning stage)
 ## What can go wrong {.section}                         [drafted, not yet reviewed] ~5 min    (reward hacking; sycophancy, what people prefer is not always true; tie back to hallucination in 21)
 ## Summary {.section}                                   [drafted, not yet reviewed] ~3 min    (recap table, key ideas, where this goes next: the final recap and explainability)
 
@@ -293,7 +293,7 @@ Cut candidates if long: the baseline slide, the PyTorch policy-gradient slide, D
 </section>
 <section id="a-challenge-which-machine-should-we-play" class="slide level2">
 <h2>A challenge: which machine should we play?</h2>
-<div id="c7983ea1" class="cell" data-execution_count="2">
+<div id="bacd1222" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -316,7 +316,7 @@ Cut candidates if long: the baseline slide, the PyTorch policy-gradient slide, D
 </section>
 <section id="reinforcement-learning" class="slide level2">
 <h2>Reinforcement learning</h2>
-<div id="44e5bf33" class="cell" data-execution_count="3">
+<div id="d64f52f8" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -379,15 +379,26 @@ Cut candidates if long: the baseline slide, the PyTorch policy-gradient slide, D
 Q(a) \leftarrow Q(a) + \frac{1}{n}\big(r - Q(a)\big)
 </span></p>
 <ul>
-<li><span class="math inline">Q(a)</span> is our estimate of arm <span class="math inline">a</span>’s average reward, <span class="math inline">r</span> is the reward we just got from it, and <span class="math inline">n</span> is how many times we have pulled it</li>
-<li>It is the running average: move the estimate a fraction of the way toward the new reward</li>
-<li>Each turn, we choose how to pick an arm:
-<ul>
-<li><strong>Exploit</strong>: pull the arm with the highest <span class="math inline">Q</span></li>
-<li><strong>Explore</strong>: try another arm to improve its estimate</li>
-<li><strong>ε-greedy</strong>: explore with a small probability <span class="math inline">\varepsilon</span>, and exploit otherwise</li>
-</ul></li>
+<li><span class="math inline">Q(a)</span>: our current estimate of arm <span class="math inline">a</span>’s average payout</li>
+<li><span class="math inline">r</span>: the reward we just got from pulling arm <span class="math inline">a</span></li>
+<li><span class="math inline">n</span>: how many times we have now pulled arm <span class="math inline">a</span></li>
+<li><span class="math inline">r - Q(a)</span>: the surprise, how far this reward was from what we expected</li>
+<li><span class="math inline">\frac{1}{n}</span>: how much of the surprise to take. Early pulls move the estimate a lot, later ones only a little</li>
 </ul>
+<div class="payoff">
+<p>New estimate = old estimate + a share of the surprise. With <span class="math inline">\frac{1}{n}</span>, this is exactly the running average.</p>
+</div>
+</section>
+<section id="exploring-vs-exploiting" class="slide level2">
+<h2>Exploring vs exploiting</h2>
+<ul>
+<li><strong>Exploit</strong>: pull the arm with the highest <span class="math inline">Q(a)</span>, our best guess so far</li>
+<li><strong>Explore</strong>: pull another arm, to improve its estimate</li>
+<li>Only exploiting can lock onto an arm that got lucky early. Only exploring never uses what we learned</li>
+</ul>
+<div class="payoff">
+<p><strong>ε-greedy</strong> is one way to balance the two: on each pull, explore with a small probability <span class="math inline">\varepsilon</span>, and exploit otherwise.</p>
+</div>
 </section>
 <section id="example-three-machines" class="slide level2">
 <h2>Example: three machines</h2>
@@ -463,9 +474,9 @@ Q(a) \leftarrow Q(a) + \frac{1}{n}\big(r - Q(a)\big)
 <h2>The RL setup</h2>
 <p>Agent, environment, and the loop between them</p>
 </section>
-<section id="an-environment-gridword" class="slide level2">
-<h2>An environment: GridWord</h2>
-<div id="3576802b" class="cell" data-execution_count="4">
+<section id="an-environment-gridworld" class="slide level2">
+<h2>An environment: GridWorld</h2>
+<div id="a9e588a6" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -495,7 +506,7 @@ Q(a) \leftarrow Q(a) + \frac{1}{n}\big(r - Q(a)\big)
 </section>
 <section id="the-agent-and-the-environment" class="slide level2">
 <h2>The agent and the environment</h2>
-<div id="d8e80633" class="cell" data-execution_count="5">
+<div id="27bbbec5" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -512,7 +523,7 @@ Q(a) \leftarrow Q(a) + \frac{1}{n}\big(r - Q(a)\big)
 </section>
 <section id="episodes-and-the-return" class="slide level2">
 <h2>Episodes and the return</h2>
-<div id="4a6ceefa" class="cell" data-execution_count="6">
+<div id="e2645558" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -526,8 +537,8 @@ Q(a) \leftarrow Q(a) + \frac{1}{n}\big(r - Q(a)\big)
 <ul>
 <li>e.g.&nbsp;the time between two calls to <code>reset()</code></li>
 </ul></li>
-<li>The <strong>return</strong> <span class="math inline">G_t</span> is the total of the rewards from step <span class="math inline">t</span> to the end. It judges a move by everything that follows it</li>
-<li>A reward far away is less certain, and sooner is better. So each step of delay multiplies a reward by a <strong>discount</strong> <span class="math inline">\gamma</span> (gamma), between 0 and 1</li>
+<li>A reward comes back after <strong>every</strong> step: here, a small cost for each move, and the big payoff only at the end</li>
+<li>The <strong>return</strong> <span class="math inline">G_t</span> is the total of the rewards from step <span class="math inline">t</span> to the end. It judges a move by everything that follows it, not just its own reward</li>
 </ul>
 </section>
 <section id="the-return-with-a-discount" class="slide level2">
@@ -536,7 +547,8 @@ Q(a) \leftarrow Q(a) + \frac{1}{n}\big(r - Q(a)\big)
 G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots
 </span></p>
 <ul>
-<li>The next reward counts fully, the one after counts <span class="math inline">\gamma</span> times, the one after that <span class="math inline">\gamma^2</span> times, and so on</li>
+<li>A <strong>discount</strong> <span class="math inline">\gamma</span> (gamma), between 0 and 1, makes a reward worth less the later it arrives: sooner is better, and the far future is less certain</li>
+<li>The rewards themselves do not change. The next one counts fully, the one after counts <span class="math inline">\gamma</span> times, the one after that <span class="math inline">\gamma^2</span> times, and so on</li>
 <li><span class="math inline">\gamma</span> near 1: far rewards still matter, so the agent plans ahead. <span class="math inline">\gamma</span> near 0: only the next reward matters</li>
 <li>We use <span class="math inline">\gamma = 0.9</span>. In practice, 0.99 is common</li>
 </ul>
@@ -551,7 +563,7 @@ G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots
 <th>Move</th>
 <th>Reward</th>
 <th>Weight <span class="math inline">\gamma^k</span></th>
-<th>Counts as</th>
+<th>Worth, seen from A</th>
 </tr>
 </thead>
 <tbody>
@@ -580,12 +592,13 @@ G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots
 </table>
 <ul>
 <li><span class="math inline">G_0 = -1.00 - 0.90 + 8.10 = 6.2</span>. Without a discount, it would be 8</li>
+<li>The reward at step 3 is still +10. Seen from A it is worth 8.10, two steps away. Seen from D, the return is the full 10</li>
 <li>The two moves cost 1 each, but the goal more than pays for them. Remember 6.2: it comes back soon</li>
 </ul>
 </section>
 <section id="the-policy" class="slide level2">
 <h2>The policy</h2>
-<div id="6ef4d83d" class="cell" data-execution_count="7">
+<div id="dfa62d70" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -602,23 +615,22 @@ G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots
 </section>
 <section id="how-does-the-agent-get-better" class="slide level2">
 <h2>How does the agent get better?</h2>
-<div id="dae31b6d" class="cell" data-execution_count="8">
+<div id="e9c15602" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="22-reinforcement_learning_files/figure-revealjs/cell-9-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+<p><img data-src="22-reinforcement_learning_files/figure-revealjs/cell-9-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="193"></p>
 </figure>
 </div>
 </div>
 </div>
 <ul>
-<li>There is no dataset up front. The agent makes its own data by playing, learns from it, then plays again</li>
-<li>Two main ways to turn rewards into a better policy:
-<ul>
-<li><strong>Learn values</strong>: estimate how good each action is in each state, then pick the best. This is Q-learning, next</li>
-<li><strong>Learn the policy directly</strong>: make actions that led to a high return more likely. This is the route used for language models</li>
-</ul></li>
+<li><strong>Learn values</strong>: score each action in each state, then pick the best (Q-learning, next)</li>
+<li><strong>Learn the policy directly</strong>: make actions with a high return more likely (used for language models)</li>
 </ul>
+<div class="payoff">
+<p>There is no dataset up front. The agent makes its own data by playing, learns from it, then plays again.</p>
+</div>
 </section>
 <section id="value-and-q-learning" class="slide level2 section">
 <h2>Value and Q-learning</h2>
@@ -626,7 +638,7 @@ G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots
 </section>
 <section id="a-challenge-who-gets-the-credit" class="slide level2">
 <h2>A challenge: who gets the credit?</h2>
-<div id="22369a8d" class="cell" data-execution_count="9">
+<div id="f7efe9c8" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -644,7 +656,7 @@ G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots
 <section id="the-big-idea-2" class="slide level2">
 <h2>The Big Idea</h2>
 <div class="big-idea">
-<p>An action is worth the reward it earns right away, plus a share of the rewards from every good step after it.</p>
+<p>A move is worth the reward it earns right away, plus how good the square it lands on is.</p>
 </div>
 </section>
 <section id="value-how-good-is-a-square" class="slide level2">
@@ -662,7 +674,7 @@ V(s) = \max_a \big(\, r + \gamma\, V(s') \,\big)
 </section>
 <section id="example-values-on-the-grid" class="slide level2">
 <h2>Example: values on the grid</h2>
-<div id="6d6752ea" class="cell" data-execution_count="10">
+<div id="1886ffc5" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -734,8 +746,17 @@ Q(s, a) = r + \gamma\, V(s')
 <ul>
 <li>Highlighted: the best action in each square. Together they trace the shortest path around the pit</li>
 <li>A going down hits the wall and stays put: <span class="math inline">-1 + 0.9 \times 6.2 = 4.58</span></li>
-<li>We filled this in knowing the map. The agent does not: it has to learn <span class="math inline">Q</span> by trying</li>
 </ul>
+</section>
+<section id="but-we-rarely-know-the-map" class="slide level2">
+<h2>But we rarely know the map</h2>
+<ul>
+<li>Planning needs the whole map: where every move leads, and what it pays</li>
+<li>A robot, a game against a person, or a chat assistant has no such map</li>
+</ul>
+<div class="payoff">
+<p>So we cannot compute the values. Instead, the agent <strong>learns</strong> them by playing, and improves a guess after every move. That is Q-learning.</p>
+</div>
 </section>
 <section id="the-q-learning-update" class="slide level2">
 <h2>The Q-learning update</h2>
@@ -768,7 +789,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </tr>
 <tr class="even">
 <td><span class="math inline">\alpha</span></td>
-<td>The learning rate: how far to move toward the target</td>
+<td>The learning rate: what share of the surprise to take, as <span class="math inline">\frac{1}{n}</span> did for the bandit</td>
 </tr>
 </tbody>
 </table>
@@ -776,13 +797,13 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 <section id="q-learning-vs-the-bandit" class="slide level2">
 <h2>Q-learning vs the bandit</h2>
 <p><span class="math display">
-\text{estimate} \leftarrow \text{estimate} + \text{step size} \times (\text{target} - \text{estimate})
+\text{estimate} \leftarrow \text{estimate} + \text{share} \times \underbrace{(\text{target} - \text{estimate})}_{\text{surprise}}
 </span></p>
 <table class="caption-top">
 <colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
+<col style="width: 27%">
+<col style="width: 27%">
+<col style="width: 45%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -803,8 +824,8 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 <td><span class="math inline">r + \gamma \max_{a'} Q(s', a')</span>, the immediate reward plus a look ahead</td>
 </tr>
 <tr class="odd">
-<td><strong>Step size</strong></td>
-<td><span class="math inline">\frac{1}{n}</span>, a running average</td>
+<td><strong>Share of the surprise</strong></td>
+<td><span class="math inline">\frac{1}{n}</span>, smaller with each pull</td>
 <td><span class="math inline">\alpha</span>, a fixed learning rate</td>
 </tr>
 <tr class="even">
@@ -948,7 +969,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="from-a-table-to-a-network" class="slide level2">
 <h2>From a table to a network</h2>
-<div id="a08eb4bc" class="cell" data-execution_count="11">
+<div id="79989d75" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -958,14 +979,14 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </div>
 </div>
 <ul>
-<li>A table needs a row for every state. The grid has 4. A game screen or a robot’s sensor readings have far too many to list</li>
+<li>A table needs a row for every state. The grid needed 4. A game screen or a robot’s sensor readings have far too many to list</li>
 <li>A <strong>Q-network</strong> replaces the table: the state goes in, one <span class="math inline">Q</span>-value per action comes out, and similar states share what they learned</li>
 <li>Training it is regression: the target <span class="math inline">r + \gamma \max_{a'} Q(s', a')</span> is the label, with a squared-error loss. This is the <strong>deep Q-network (DQN)</strong> that learned the Atari games</li>
 </ul>
 </section>
 <section id="a-bigger-problem-landing-on-the-moon" class="slide level2">
 <h2>A bigger problem: landing on the moon</h2>
-<div id="7e60b972" class="cell" data-execution_count="12">
+<div id="d52ab19a" class="cell" data-execution_count="12">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -987,7 +1008,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="a-challenge-improving-a-policy-we-already-have" class="slide level2">
 <h2>A challenge: improving a policy we already have</h2>
-<div id="a05cbed1" class="cell" data-execution_count="13">
+<div id="3973ce6e" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -998,7 +1019,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </div>
 <ul>
 <li>A language model already is a policy: given the text so far, it gives a probability for every next token</li>
-<li>Even a Q-network would have to find the best of tens of thousands of tokens at every step, and would throw away the probabilities the model already has</li>
+<li>A Q-network would have to learn a good value for every one of tens of thousands of tokens, and would throw away the probabilities the model already has</li>
 <li>We already have a policy. If a whole answer gets a score, can we improve its weights directly, without learning values first?</li>
 </ul>
 </section>
@@ -1038,9 +1059,9 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 <p>REINFORCE turns rewards into a loss, so the usual training step works: lowering it raises the expected return.</p>
 </div>
 </section>
-<section id="example-one-update-on-the-landers-first-move" class="slide level2">
-<h2>Example: one update on the lander’s first move</h2>
-<div id="8d45f577" class="cell" data-execution_count="14">
+<section id="example-updating-the-landers-first-move" class="slide level2">
+<h2>Example: updating the lander’s first move</h2>
+<div id="a2768915" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1057,41 +1078,40 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="reinforce-in-pytorch-play-an-episode" class="slide level2">
 <h2>REINFORCE in PyTorch: play an episode</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a>policy <span class="op">=</span> nn.Sequential(nn.Linear(<span class="dv">8</span>, <span class="dv">64</span>), nn.ReLU(), nn.Linear(<span class="dv">64</span>, <span class="dv">4</span>))</span>
-<span id="cb3-2"><a href=""></a>optimizer <span class="op">=</span> torch.optim.Adam(policy.parameters(), lr<span class="op">=</span><span class="fl">1e-3</span>)</span>
-<span id="cb3-3"><a href=""></a>log_probs, rewards <span class="op">=</span> [], []</span>
-<span id="cb3-4"><a href=""></a>state, info <span class="op">=</span> env.reset()</span>
-<span id="cb3-5"><a href=""></a>done <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb3-6"><a href=""></a><span class="cf">while</span> <span class="kw">not</span> done:</span>
-<span id="cb3-7"><a href=""></a>    logits <span class="op">=</span> policy(torch.tensor(state, dtype<span class="op">=</span>torch.float32))</span>
-<span id="cb3-8"><a href=""></a>    dist <span class="op">=</span> torch.distributions.Categorical(logits<span class="op">=</span>logits)</span>
-<span id="cb3-9"><a href=""></a>    action <span class="op">=</span> dist.sample()                   <span class="co"># sample, so the agent explores</span></span>
-<span id="cb3-10"><a href=""></a>    state, reward, terminated, truncated, info <span class="op">=</span> env.step(action.item())</span>
-<span id="cb3-11"><a href=""></a>    log_probs.append(dist.log_prob(action))  <span class="co"># log pi(a_t | s_t), for the update</span></span>
-<span id="cb3-12"><a href=""></a>    rewards.append(reward)</span>
-<span id="cb3-13"><a href=""></a>    done <span class="op">=</span> terminated <span class="kw">or</span> truncated</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ul>
-<li>The policy is a small classifier: 8 numbers in, a score for each of 4 actions out. Sampling from it is how it explores, so no ε is needed</li>
-</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a><span class="co"># set up once: 8 numbers in, a score for each of 4 actions out</span></span>
+<span id="cb3-2"><a href=""></a>policy <span class="op">=</span> nn.Sequential(nn.Linear(<span class="dv">8</span>, <span class="dv">64</span>), nn.ReLU(), nn.Linear(<span class="dv">64</span>, <span class="dv">4</span>))</span>
+<span id="cb3-3"><a href=""></a>optimizer <span class="op">=</span> torch.optim.Adam(policy.parameters(), lr<span class="op">=</span><span class="fl">1e-3</span>)</span>
+<span id="cb3-4"><a href=""></a></span>
+<span id="cb3-5"><a href=""></a><span class="co"># play one episode, keeping what the update needs</span></span>
+<span id="cb3-6"><a href=""></a>log_probs, rewards, done <span class="op">=</span> [], [], <span class="va">False</span></span>
+<span id="cb3-7"><a href=""></a>state, info <span class="op">=</span> env.reset()</span>
+<span id="cb3-8"><a href=""></a><span class="cf">while</span> <span class="kw">not</span> done:</span>
+<span id="cb3-9"><a href=""></a>    logits <span class="op">=</span> policy(torch.tensor(state))</span>
+<span id="cb3-10"><a href=""></a>    dist <span class="op">=</span> torch.distributions.Categorical(logits<span class="op">=</span>logits)</span>
+<span id="cb3-11"><a href=""></a>    action <span class="op">=</span> dist.sample()        <span class="co"># sampling is how it explores</span></span>
+<span id="cb3-12"><a href=""></a>    <span class="co"># act, then keep log(pi(a_t | s_t)) and the reward</span></span>
+<span id="cb3-13"><a href=""></a>    state, reward, term, trunc, info <span class="op">=</span> env.step(action.item())</span>
+<span id="cb3-14"><a href=""></a>    log_probs.append(dist.log_prob(action))</span>
+<span id="cb3-15"><a href=""></a>    rewards.append(reward)</span>
+<span id="cb3-16"><a href=""></a>    done <span class="op">=</span> term <span class="kw">or</span> trunc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="reinforce-in-pytorch-the-update" class="slide level2">
 <h2>REINFORCE in PyTorch: the update</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a>gamma <span class="op">=</span> <span class="fl">0.99</span></span>
-<span id="cb4-2"><a href=""></a>returns, G <span class="op">=</span> [], <span class="fl">0.0</span></span>
-<span id="cb4-3"><a href=""></a><span class="cf">for</span> reward <span class="kw">in</span> <span class="bu">reversed</span>(rewards):             <span class="co"># work backwards from the end</span></span>
-<span id="cb4-4"><a href=""></a>    G <span class="op">=</span> reward <span class="op">+</span> gamma <span class="op">*</span> G                   <span class="co"># G_t = r_{t+1} + gamma * G_{t+1}</span></span>
-<span id="cb4-5"><a href=""></a>    returns.insert(<span class="dv">0</span>, G)</span>
-<span id="cb4-6"><a href=""></a>returns <span class="op">=</span> torch.tensor(returns)</span>
-<span id="cb4-7"><a href=""></a></span>
-<span id="cb4-8"><a href=""></a>loss <span class="op">=</span> <span class="op">-</span>(returns <span class="op">*</span> torch.stack(log_probs)).<span class="bu">sum</span>()   <span class="co"># weighted cross-entropy</span></span>
-<span id="cb4-9"><a href=""></a></span>
-<span id="cb4-10"><a href=""></a>optimizer.zero_grad()</span>
-<span id="cb4-11"><a href=""></a>loss.backward()</span>
-<span id="cb4-12"><a href=""></a>optimizer.step()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<ul>
-<li>Working backwards, each return is the next reward plus <span class="math inline">\gamma</span> times the return after it</li>
-<li>The last three lines are the same training step as for every network in this course</li>
-</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href=""></a><span class="co"># the returns, working backwards from the end:</span></span>
+<span id="cb4-2"><a href=""></a><span class="co"># G_t = r_{t+1} + gamma * G_{t+1}</span></span>
+<span id="cb4-3"><a href=""></a>gamma, G, returns <span class="op">=</span> <span class="fl">0.99</span>, <span class="fl">0.0</span>, []</span>
+<span id="cb4-4"><a href=""></a><span class="cf">for</span> reward <span class="kw">in</span> <span class="bu">reversed</span>(rewards):</span>
+<span id="cb4-5"><a href=""></a>    G <span class="op">=</span> reward <span class="op">+</span> gamma <span class="op">*</span> G</span>
+<span id="cb4-6"><a href=""></a>    returns.insert(<span class="dv">0</span>, G)</span>
+<span id="cb4-7"><a href=""></a>returns <span class="op">=</span> torch.tensor(returns)</span>
+<span id="cb4-8"><a href=""></a></span>
+<span id="cb4-9"><a href=""></a><span class="co"># the REINFORCE loss: cross-entropy weighted by the return</span></span>
+<span id="cb4-10"><a href=""></a>loss <span class="op">=</span> <span class="op">-</span>(returns <span class="op">*</span> torch.stack(log_probs)).<span class="bu">sum</span>()</span>
+<span id="cb4-11"><a href=""></a></span>
+<span id="cb4-12"><a href=""></a><span class="co"># the same training step as for every network in this course</span></span>
+<span id="cb4-13"><a href=""></a>optimizer.zero_grad()</span>
+<span id="cb4-14"><a href=""></a>loss.backward()</span>
+<span id="cb4-15"><a href=""></a>optimizer.step()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="a-baseline-better-than-usual" class="slide level2">
 <h2>A baseline: better than usual?</h2>
@@ -1138,7 +1158,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </tr>
 <tr class="even">
 <td><strong>Very many actions</strong></td>
-<td>Hard: it needs the best of all of them</td>
+<td>Hard: it needs a good value for each one</td>
 <td>Fine: one softmax over all of them</td>
 </tr>
 <tr class="odd">
@@ -1158,7 +1178,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="a-challenge-what-makes-an-answer-good" class="slide level2">
 <h2>A challenge: what makes an answer good?</h2>
-<div id="8e1fc0fc" class="cell" data-execution_count="15">
+<div id="5bb1351d" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1211,7 +1231,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </tbody>
 </table>
 <ul>
-<li>The reward comes only at the end, like the landing. With REINFORCE, every token of a well-scored answer becomes a little more likely</li>
+<li>The reward comes only once, at the end of the response. With REINFORCE, every token of a well-scored answer becomes a little more likely</li>
 </ul>
 </section>
 <section id="two-ways-to-get-the-reward" class="slide level2">
@@ -1245,7 +1265,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="rlhf-three-steps" class="slide level2">
 <h2>RLHF: three steps</h2>
-<div id="a280c329" class="cell" data-execution_count="16">
+<div id="4ced62cd" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1391,7 +1411,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="constitutional-ai-principles-instead-of-labels" class="slide level2">
 <h2>Constitutional AI: principles instead of labels</h2>
-<div id="ff0448c2" class="cell" data-execution_count="17">
+<div id="0ca798cf" class="cell" data-execution_count="17">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1457,7 +1477,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="a-challenge-an-agent-that-does-exactly-what-we-said" class="slide level2">
 <h2>A challenge: an agent that does exactly what we said</h2>
-<div id="5b8cd717" class="cell" data-execution_count="18">
+<div id="ee7a9780" class="cell" data-execution_count="18">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
