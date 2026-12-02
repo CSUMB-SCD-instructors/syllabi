@@ -21,6 +21,7 @@ PDF handouts are available in [pdfs/](pdfs/).
 | Exam 4 Review | beta | [Open](exam4-review.html) | [PDF](pdfs/Exam-4-Review.pdf) |
 | Predictive Parsing (1) | beta | [Open](languages-3-predictive-parsing-1.html) | [PDF](pdfs/Predictive-Parsing-1.pdf) |
 | Predictive Parsing (2) | beta | [Open](languages-4-predictive-parsing-2.html) | [PDF](pdfs/Predictive-Parsing-2.pdf) |
+| Compilers and Interpreters | beta | [Open](languages-5-compilers-and-interpreters.html) | [PDF](pdfs/Compilers-and-Interpreters.pdf) |
 | OSTEP 04 - Processes | beta | [Open](ostep-04-processes.html) | [PDF](pdfs/OSTEP-04-Processes.pdf) |
 | OSTEP 05 - C Process API | beta | [Open](ostep-05-c-process-api.html) | [PDF](pdfs/OSTEP-05-C-Process-API.pdf) |
 | BNF Grammars | final | [Open](ostep-40-bnf_grammers.html) | [PDF](pdfs/BNF-Grammars.pdf) |
