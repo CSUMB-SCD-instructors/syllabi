@@ -32,4 +32,5 @@ Printable slide handouts for CST463.
 | Self-attention | [Open](Self-attention.pdf) |
 | The Transformer | [Open](The-Transformer.pdf) |
 | Pretraining and Adapting Language Models | [Open](Pretraining-and-Adapting-Language-Models.pdf) |
+| Reinforcement Learning and Learning from Feedback | [Open](Reinforcement-Learning-and-Learning-from-Feedback.pdf) |
 | CST463 Advanced Machine Learning | [Open](CST463-Advanced-Machine-Learning.pdf) |
