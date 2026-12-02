@@ -213,7 +213,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-12-02 08:44" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-12-02 08:50" class="quarto-title-block center">
   <h1 class="title">Reinforcement Learning and Learning from Feedback</h1>
   <p class="subtitle">Advanced Machine Learning</p>
 
@@ -293,7 +293,7 @@ Cut candidates if long: the baseline slide, the PyTorch policy-gradient slide, D
 </section>
 <section id="a-challenge-which-machine-should-we-play" class="slide level2">
 <h2>A challenge: which machine should we play?</h2>
-<div id="3477a7c4" class="cell" data-execution_count="2">
+<div id="df61f7bb" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -316,7 +316,7 @@ Cut candidates if long: the baseline slide, the PyTorch policy-gradient slide, D
 </section>
 <section id="reinforcement-learning" class="slide level2">
 <h2>Reinforcement learning</h2>
-<div id="3e74c749" class="cell" data-execution_count="3">
+<div id="b8c33a1a" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -465,7 +465,7 @@ Q(a) \leftarrow Q(a) + \frac{1}{n}\big(r - Q(a)\big)
 </section>
 <section id="an-environment-gridword" class="slide level2">
 <h2>An environment: GridWord</h2>
-<div id="f00bad26" class="cell" data-execution_count="4">
+<div id="dbb04e70" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -495,7 +495,7 @@ Q(a) \leftarrow Q(a) + \frac{1}{n}\big(r - Q(a)\big)
 </section>
 <section id="the-agent-and-the-environment" class="slide level2">
 <h2>The agent and the environment</h2>
-<div id="132c06e5" class="cell" data-execution_count="5">
+<div id="5fce8ec6" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -512,7 +512,7 @@ Q(a) \leftarrow Q(a) + \frac{1}{n}\big(r - Q(a)\big)
 </section>
 <section id="episodes-and-the-return" class="slide level2">
 <h2>Episodes and the return</h2>
-<div id="c0d9f493" class="cell" data-execution_count="6">
+<div id="06bbb467" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -585,7 +585,7 @@ G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots
 </section>
 <section id="the-policy" class="slide level2">
 <h2>The policy</h2>
-<div id="71d79af9" class="cell" data-execution_count="7">
+<div id="57b8a07f" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -602,7 +602,7 @@ G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots
 </section>
 <section id="how-does-the-agent-get-better" class="slide level2">
 <h2>How does the agent get better?</h2>
-<div id="54126bbe" class="cell" data-execution_count="8">
+<div id="f61d7244" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -626,7 +626,7 @@ G_t = r_{t+1} + \gamma\, r_{t+2} + \gamma^2 r_{t+3} + \cdots
 </section>
 <section id="a-challenge-who-gets-the-credit" class="slide level2">
 <h2>A challenge: who gets the credit?</h2>
-<div id="3e5e20f4" class="cell" data-execution_count="9">
+<div id="4f3c296a" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -662,7 +662,7 @@ V(s) = \max_a \big(\, r + \gamma\, V(s') \,\big)
 </section>
 <section id="example-values-on-the-grid" class="slide level2">
 <h2>Example: values on the grid</h2>
-<div id="66a1e46c" class="cell" data-execution_count="10">
+<div id="7f8e31af" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -946,38 +946,39 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 <li>Each step: choose, act, learn. The two <code>learn</code> lines are the Q-learning update</li>
 </ul>
 </section>
-<section id="a-bigger-problem-landing-on-the-moon" class="slide level2">
-<h2>A bigger problem: landing on the moon</h2>
-<div id="016130b7" class="cell" data-execution_count="11">
-<div class="cell-output cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="22-reinforcement_learning_files/figure-revealjs/cell-12-output-1.png" class="quarto-figure quarto-figure-center" width="812" height="231"></p>
-</figure>
-</div>
-</div>
-</div>
-<ul>
-<li>Gymnasium, a Python library of ready-made environments, has a lunar lander with the same <code>reset()</code> and <code>step()</code>: the scaffolding around our learner</li>
-<li>The state is 8 real numbers: position, speed, angle, spin, and whether each leg is down. There are endlessly many states, so no table can hold them</li>
-<li>The reward is designed by people: +100 for landing, −100 for crashing, +10 per leg down, −0.3 per main-engine step, and a little for moving toward the pad</li>
-</ul>
-</section>
 <section id="from-a-table-to-a-network" class="slide level2">
 <h2>From a table to a network</h2>
-<div id="a660ec5e" class="cell" data-execution_count="12">
+<div id="e9bd75cd" class="cell" data-execution_count="11">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="22-reinforcement_learning_files/figure-revealjs/cell-13-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+<p><img data-src="22-reinforcement_learning_files/figure-revealjs/cell-12-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
 </figure>
 </div>
 </div>
 </div>
 <ul>
+<li>A table needs a row for every state. The grid has 4. A game screen or a robot’s sensor readings have far too many to list</li>
 <li>A <strong>Q-network</strong> replaces the table: the state goes in, one <span class="math inline">Q</span>-value per action comes out, and similar states share what they learned</li>
 <li>Training it is regression: the target <span class="math inline">r + \gamma \max_{a'} Q(s', a')</span> is the label, with a squared-error loss. This is the <strong>deep Q-network (DQN)</strong> that learned the Atari games</li>
-<li>Next: the network already scores every action. What if it gave the policy, the probabilities, directly?</li>
+</ul>
+</section>
+<section id="a-bigger-problem-landing-on-the-moon" class="slide level2">
+<h2>A bigger problem: landing on the moon</h2>
+<div id="04b5f6bc" class="cell" data-execution_count="12">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="22-reinforcement_learning_files/figure-revealjs/cell-13-output-1.png" class="quarto-figure quarto-figure-center" width="731" height="193"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Gymnasium, a Python library of environments, has this lander with <code>reset()</code> and <code>step()</code>: the scaffolding around our learner</li>
+<li>The state is 8 real numbers: position, speed, angle, spin, and whether each leg is down. Endlessly many states, so this needs a Q-network</li>
+<li>The reward is designed by people: +100 for landing, −100 for crashing, and small amounts along the way: legs down, fuel used, moving toward the pad</li>
+<li>Next: what if the network gave the policy, the probabilities, directly?</li>
 </ul>
 </section>
 <section id="learning-a-policy-directly" class="slide level2 section">
@@ -986,7 +987,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="a-challenge-improving-a-policy-we-already-have" class="slide level2">
 <h2>A challenge: improving a policy we already have</h2>
-<div id="13b447af" class="cell" data-execution_count="13">
+<div id="1c9d3bf1" class="cell" data-execution_count="13">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1032,7 +1033,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="example-one-update-on-the-landers-first-move" class="slide level2">
 <h2>Example: one update on the lander’s first move</h2>
-<div id="d20c2c6d" class="cell" data-execution_count="14">
+<div id="fa284dfa" class="cell" data-execution_count="14">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1150,7 +1151,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="a-challenge-what-makes-an-answer-good" class="slide level2">
 <h2>A challenge: what makes an answer good?</h2>
-<div id="7fd58c8d" class="cell" data-execution_count="15">
+<div id="5f08ca24" class="cell" data-execution_count="15">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1214,7 +1215,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="rlhf-three-steps" class="slide level2">
 <h2>RLHF: three steps</h2>
-<div id="c536c680" class="cell" data-execution_count="16">
+<div id="672a58ba" class="cell" data-execution_count="16">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1286,7 +1287,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="constitutional-ai-principles-instead-of-labels" class="slide level2">
 <h2>Constitutional AI: principles instead of labels</h2>
-<div id="4b30134d" class="cell" data-execution_count="17">
+<div id="0c0b0e39" class="cell" data-execution_count="17">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -1350,7 +1351,7 @@ Q(s, a) \leftarrow Q(s, a) + \alpha\big(\underbrace{r + \gamma \max_{a'} Q(s', a
 </section>
 <section id="a-challenge-an-agent-that-does-exactly-what-we-said" class="slide level2">
 <h2>A challenge: an agent that does exactly what we said</h2>
-<div id="e55efeb6" class="cell" data-execution_count="18">
+<div id="60bf6b38" class="cell" data-execution_count="18">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
