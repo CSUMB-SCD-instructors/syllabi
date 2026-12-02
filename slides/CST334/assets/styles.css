@@ -1,3 +1,45 @@
+/* Shared with the CST463 decks: one highlighted takeaway per slide, and a
+   highlighted word (more visible than bold). */
+.reveal .payoff {
+  margin-top: 0.9em;
+  padding: 0.45em 0.9em;
+  background: #d6f1fc;
+  border-left: 8px solid #2a9bd0;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.reveal .best {
+  background: #fbe1e8;
+  color: #a8325a;
+  font-weight: 700;
+  padding: 0 0.3em;
+  border-radius: 4px;
+}
+
+/* An exercise prompt, styled like the orange bars in the original slides. */
+.reveal .exercise {
+  margin: 0.6em 0;
+  padding: 0.35em 0.9em;
+  background: #fdd9a6;
+  border-radius: 6px;
+}
+
+.reveal .exercise p {
+  margin: 0;
+}
+
+/* Code that is the focus of a slide, sized to read from the back of a room. */
+.reveal .big-code pre code {
+  font-size: inherit;
+  line-height: 1.3;
+  max-height: none;
+}
+
+.reveal .big-code pre {
+  font-size: 0.7em;
+}
+
 .grammar {
   background: #dfe8ef;
   padding: 0.5rem 0.75rem;
@@ -16,11 +58,18 @@
       monospace
     )
   );
-  display: inline-block;
+  /* Block-level but only as wide as its content (inline-block let following
+     lists and column blocks flow up beside it). */
+  display: table;
   max-width: 100%;
   white-space: normal;
   line-height: 1.1;
   font-size: 0.95em;
+}
+
+.columns-center .grammar {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .grammar p {
