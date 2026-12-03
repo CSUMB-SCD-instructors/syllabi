@@ -29,13 +29,23 @@
   margin: 0;
 }
 
-/* Code that is the focus of a slide, sized to read from the back of a room. */
-.reveal .big-code pre code {
-  font-size: inherit;
-  line-height: 1.3;
-  max-height: none;
+/* Code sized to read from the back of a room. The theme's default (0.55em)
+   is too small on the 1600x900 canvas. Long listings can opt down with
+   {.small-code} on a wrapping div. */
+.reveal .slides pre {
+  font-size: 0.7em;
 }
 
+.reveal .slides pre code {
+  line-height: 1.3;
+  max-height: 620px;
+}
+
+.reveal .small-code pre {
+  font-size: 0.55em;
+}
+
+/* Kept so decks that already use it still work; now the same as the default. */
 .reveal .big-code pre {
   font-size: 0.7em;
 }
@@ -167,113 +177,30 @@
   margin-right: auto;
 }
 
-/* RevealJS: section-break slides.
-   Supported usage patterns:
-
-   1) Heading-based (recommended for simple break slides):
-      ---
-      ## Capabilities {.section-header}
-      ---
-
-      Quarto promotes the class onto the slide <section>, so we center the
-      slide and style the heading as the "card".
-
-      `section` is accepted as a backward-compatible alias, but `section-header`
-      is preferred because it is less generic.
-
-   2) Div-based (for title + subtitle blocks):
-      ::: {.section-header}
-      # Section title
-      Optional subtitle
-      :::
-*/
-.reveal .slides section:is(.section-header, .section) {
-  display: flex;
+/* Section-divider slides: `## Title {.section-header}` looks the same as the
+   shared theme's `{.section}` (the class the CST463 decks use). Prefer
+   `{.section}` in new decks. */
+.reveal .slides section.section-header {
+  display: flex !important;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
-  height: 100%;
-  padding: 0;
 }
 
-.reveal .slides section:is(.section-header, .section) > :is(h1, h2, h3) {
-  margin: 0;
-  line-height: 1.05;
-  width: min(1248px, 52rem);
-  padding: 2rem 2.5rem;
-  background:
-    linear-gradient(180deg, rgba(221, 227, 234, 0.55), rgba(221, 227, 234, 0.28)),
-    rgba(255, 255, 255, 0.86);
-  border: 2px solid rgba(49, 69, 107, 0.15);
-  border-radius: 22px;
-  box-shadow: 0 18px 42px rgba(49, 69, 107, 0.08);
+.reveal .slides section.section-header h2 {
+  font-size: 2.2em;
+  padding: 0.4em 0.7em;
+  border-radius: 12px;
+  background: rgba(221, 227, 234, 0.35);
+  margin-bottom: 0.5em;
 }
 
-/* If the slide has a subtitle/body (e.g. a paragraph), visually merge it into the same card. */
-.reveal .slides section:is(.section-header, .section) > :is(h1, h2, h3):not(:last-child) {
-  border-bottom: 0;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  padding-bottom: 1.25rem;
-  box-shadow: none;
-}
-
-.reveal .slides section:is(.section-header, .section) > :not(:is(h1, h2, h3)) {
-  width: min(1248px, 52rem);
-  margin: 0;
-  padding: 0 2.5rem 2rem;
-  text-align: center;
-  background:
-    linear-gradient(180deg, rgba(221, 227, 234, 0.28), rgba(255, 255, 255, 0.86));
-  border: 2px solid rgba(49, 69, 107, 0.15);
-  border-top: 0;
-  border-bottom-left-radius: 22px;
-  border-bottom-right-radius: 22px;
-  box-shadow: 0 18px 42px rgba(49, 69, 107, 0.08);
-}
-
-/* Tighten default paragraph spacing inside section-header cards. */
-.reveal .slides section:is(.section-header, .section) > p {
-  padding-top: 0.5rem;
-  line-height: 1.15;
-  color: rgba(26, 26, 26, 0.82);
+.reveal .slides section.section-header p {
   font-size: 1.15em;
+  opacity: 0.8;
+  max-width: 70%;
 }
-
-/* Div-based card (use inside an otherwise-empty slide). */
-.reveal .slides div:is(.section-header, .section) {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 0.9rem;
-  width: min(1248px, 52rem);
-  margin: 0 auto;
-  padding: 2rem 2.5rem;
-  text-align: center;
-  background:
-    linear-gradient(180deg, rgba(221, 227, 234, 0.55), rgba(221, 227, 234, 0.28)),
-    rgba(255, 255, 255, 0.86);
-  border: 2px solid rgba(49, 69, 107, 0.15);
-  border-radius: 22px;
-  box-shadow: 0 18px 42px rgba(49, 69, 107, 0.08);
-}
-
-.reveal .slides div:is(.section-header, .section) > :is(h1, h2, h3) {
-  margin: 0;
-  line-height: 1.05;
-}
-
-.reveal .slides div:is(.section-header, .section) > :first-child {
-  font-size: 2.25em;
-}
-
-.reveal .slides div:is(.section-header, .section) > :not(:first-child) {
-  font-size: 1.15em;
-  color: rgba(26, 26, 26, 0.82);
-}
-
 
 /* RevealJS: current/total slide number in bottom center */
 .reveal .slide-number {
@@ -643,4 +570,11 @@ html.print-pdf @page {
 /* In RevealJS columns, scale diagrams to fill the column width. */
 .reveal .columns .cell-output-display svg {
   width: 100% !important;
+}
+
+/* A string for the class to derive or parse, shown large and centered. */
+.reveal .parse-me {
+  margin-top: 1.2em;
+  text-align: center;
+  font-size: 2em;
 }

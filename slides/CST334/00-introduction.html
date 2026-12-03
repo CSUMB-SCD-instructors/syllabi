@@ -32,7 +32,8 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="00-introduction_files/libs/revealjs/dist/theme/quarto-dd564e97e4c16857f623b761778d489e.css">
+  <link rel="stylesheet" href="00-introduction_files/libs/revealjs/dist/theme/quarto-69dc31cf099b5f89c638c7a809687b67.css">
+  <link rel="stylesheet" href="assets/styles.css">
   <link href="00-introduction_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="00-introduction_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="00-introduction_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -131,7 +132,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-08-23 19:53" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-12-03 11:10" class="quarto-title-block center">
   <h1 class="title">Introduction to Operating Systems</h1>
 
 <div class="quarto-title-authors">
@@ -190,22 +191,22 @@ Sam Ogden
 </section>
 <section id="me-dr.-sam-ogden" class="slide level2">
 <h2>Me (Dr.&nbsp;Sam Ogden)</h2>
-<div class="boxgrid" cols="2">
-<div class="box" color="#b0f8b133">
+<div class="boxgrid" cols="2" style="--boxgrid-cols:2;">
+<div class="box" color="#b0f8b133" style="--box-bg:#b0f8b133;">
 <ul>
 <li>BS (Math&amp;EE), Univ. of Vermont</li>
 <li>MS (CS), Univ. of Vermont</li>
 <li>PhD (Comp. Sci.), WPI</li>
 </ul>
 </div>
-<div class="box" color="#ffdea133">
+<div class="box" color="#ffdea133" style="--box-bg:#ffdea133;">
 <ul>
 <li>Product Engineer @ IBM/GF (5 years)</li>
 <li>Grad Student @ WPI (5 years)</li>
 <li>Professor @ CSUMB (since 2022)</li>
 </ul>
 </div>
-<div class="box" color="#b0f0f833">
+<div class="box" color="#b0f0f833" style="--box-bg:#b0f0f833;">
 <ul>
 <li>Rock climbing</li>
 <li>Running</li>
@@ -259,8 +260,8 @@ Edwin Kofler (TA Fall 2026)
 </section>
 <section id="nerd-sniping" class="slide level2">
 <h2>Questions: Nerd Sniping</h2>
-
-<img data-src="assets/00-introduction/slide03_img01.png" class="r-stretch"></section>
+<img data-src="assets/00-introduction/slide03_img01.png" class="r-stretch">
+</section>
 <section id="cat-tax" class="slide level2">
 <h2>Cat Tax</h2>
 <div class="columns">
@@ -304,10 +305,7 @@ Operating Systems: Three Easy Pieces
 </div>
 </div></div>
 </section>
-<section id="course-schedule-might-change-a-bit" class="slide level2">
-<h2>Course Schedule (might change a bit!)</h2>
-<!-- todo: pull from the week-by-week -->
-</section>
+
 <section id="class-structure" class="slide level2">
 <h2>Class Structure</h2>
 <p>The goal is for most days to have a lecture, a break and a lab:</p>
@@ -463,6 +461,8 @@ Operating Systems: Three Easy Pieces
 </section>
 <section id="participation-20" class="slide level2">
 <h2>Participation (20%)</h2>
+<div class="columns">
+<div class="column">
 <ul>
 <li>Class Attendance (10%):
 <ul>
@@ -470,6 +470,13 @@ Operating Systems: Three Easy Pieces
 <li>reading is linked on weekly schedule</li>
 <li>More likely to have quizzes when class looks empty</li>
 </ul></li>
+<li>Lab activities (5%):
+<ul>
+<li>due Sunday night after in-class introduction</li>
+</ul></li>
+</ul>
+</div><div class="column">
+<ul>
 <li>Weekly Study Notes (5%)
 <ul>
 <li>Intended to help you write yourself a study guide for exams</li>
@@ -481,11 +488,8 @@ Operating Systems: Three Easy Pieces
 <li>Graded largely on completion</li>
 <li>The guidelines are meant as an algorithm – you can use whatever format you find most helpful to study from</li>
 </ul></li>
-<li>Lab activities (5%):
-<ul>
-<li>due Sunday night after in-class introduction</li>
-</ul></li>
 </ul>
+</div></div>
 </section>
 <section id="weekly-study-notes-help-your-future-self" class="slide level2">
 <h2>Weekly Study Notes: help your future self</h2>
@@ -502,9 +506,7 @@ Operating Systems: Three Easy Pieces
 <li>deeper reflection</li>
 </ol>
 </section>
-<section id="homework" class="slide level2">
-<h2>Homework</h2>
-</section>
+
 <section id="how-to-get-help" class="slide level2 section">
 <h2>How to get help</h2>
 </section>
@@ -613,9 +615,6 @@ Operating Systems: Three Easy Pieces
 <li>Drop by my office to chat</li>
 <li>Please call me just Sam (or Dr./Prof.&nbsp;Ogden)</li>
 </ul>
-</section>
-<section class="slide level2">
-
 <!-- NOW ONTO CLASS-SPECIFIC STUFF -->
 </section>
 <section id="operating-systems" class="slide level2 section">
@@ -624,7 +623,7 @@ Operating Systems: Three Easy Pieces
 <section id="whats-an-operating-system" class="slide level2">
 <h2>What’s an Operating System?</h2>
 
-<img data-src="assets/00-introduction/slide34_img01.png" class="r-stretch"><div class="citation">
+<img data-src="assets/00-introduction/slide34_img01.png" class="r-stretch"><div class="citation box">
 <p>Tanenbaum</p>
 </div>
 </section>
@@ -633,8 +632,7 @@ Operating Systems: Three Easy Pieces
 <div class="columns">
 <div class="column" style="width:50%;">
 <ul>
-<li>In a CS systems course, we think about:</li>
-<li>physical resources shared by multiple people or applications</li>
+<li>In a CS systems course, we think about physical resources shared by multiple people or applications</li>
 <li>What are the resources of a computer system?
 <ul>
 <li>CPU</li>
@@ -645,8 +643,11 @@ Operating Systems: Three Easy Pieces
 </ul>
 </div><div class="column" style="width:50%;">
 <!-- ![](slide35_img01.png) -->
-<p><img data-src="assets/00-introduction/slide35_img02.png"> <img data-src="assets/00-introduction/slide35_img04.png"></p>
+<div class="image-grid">
+<p><img data-src="assets/00-introduction/slide35_img02.png"></p>
+<p><img data-src="assets/00-introduction/slide35_img04.png"></p>
 <p><img data-src="assets/00-introduction/slide35_img03.png"></p>
+</div>
 </div></div>
 </section>
 <section id="os-is-a-systems-course-1" class="slide level2">
@@ -655,7 +656,7 @@ Operating Systems: Three Easy Pieces
 <li>How is this different from other programming classes?
 <ul>
 <li>We need to consider <strong>how programs interact</strong></li>
-<li>We our porgram is <strong>no longer running in isolation</strong>
+<li>Our program is <strong>no longer running in isolation</strong>
 <ul>
 <li>In fact, we know it isn’t!</li>
 </ul></li>
