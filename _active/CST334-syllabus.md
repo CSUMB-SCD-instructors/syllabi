@@ -3,7 +3,7 @@ layout: default
 course_code: CST334
 course_name: Introduction to Operating Systems
 title: CST334 - Introduction to Operating Systems
-last_updated: '2026-11-13'
+last_updated: '2026-12-06'
 ---
 
 # CST334 (Operating Systems) Syllabus
