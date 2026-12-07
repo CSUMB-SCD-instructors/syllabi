@@ -213,7 +213,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-12-07 10:02" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-12-07 11:06" class="quarto-title-block center">
   <h1 class="title">How to Think About Machine Learning</h1>
   <p class="subtitle">Advanced Machine Learning</p>
 
@@ -276,7 +276,7 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 </section>
 <section id="where-we-started-fitting-a-line" class="slide level2">
 <h2>Where we started: fitting a line</h2>
-<div id="14f52df4" class="cell" data-execution_count="2">
+<div id="99863838" class="cell" data-execution_count="2">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -344,7 +344,7 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 </section>
 <section id="the-working-loop" class="slide level2">
 <h2>The working loop</h2>
-<div id="5b86b607" class="cell" data-execution_count="3">
+<div id="2fffa3f5" class="cell" data-execution_count="3">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -363,6 +363,7 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 </section>
 <section id="the-training-loop-we-kept-writing" class="slide level2">
 <h2>The training loop we kept writing</h2>
+<div style="font-size: 0.92em">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a><span class="co"># 1. the data</span></span>
 <span id="cb1-2"><a href=""></a>loader <span class="op">=</span> DataLoader(train_set, batch_size<span class="op">=</span><span class="dv">64</span>, shuffle<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-3"><a href=""></a></span>
@@ -374,11 +375,13 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 <span id="cb1-9"><a href=""></a></span>
 <span id="cb1-10"><a href=""></a><span class="co"># then hit go: SGD does the rest</span></span>
 <span id="cb1-11"><a href=""></a>optimizer <span class="op">=</span> torch.optim.SGD(model.parameters(), lr<span class="op">=</span><span class="fl">0.01</span>)</span>
-<span id="cb1-12"><a href=""></a><span class="cf">for</span> x, y <span class="kw">in</span> loader:</span>
-<span id="cb1-13"><a href=""></a>    loss <span class="op">=</span> loss_fn(model(x), y)</span>
-<span id="cb1-14"><a href=""></a>    optimizer.zero_grad()</span>
-<span id="cb1-15"><a href=""></a>    loss.backward()</span>
-<span id="cb1-16"><a href=""></a>    optimizer.step()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-12"><a href=""></a><span class="cf">for</span> epoch <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">10</span>):</span>
+<span id="cb1-13"><a href=""></a>    <span class="cf">for</span> x, y <span class="kw">in</span> loader:</span>
+<span id="cb1-14"><a href=""></a>        optimizer.zero_grad()</span>
+<span id="cb1-15"><a href=""></a>        loss <span class="op">=</span> loss_fn(model(x), y)</span>
+<span id="cb1-16"><a href=""></a>        loss.backward()</span>
+<span id="cb1-17"><a href=""></a>        optimizer.step()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
 <section id="representations" class="slide level2 section">
 <h2>Representations</h2>
@@ -386,7 +389,7 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 </section>
 <section id="why-did-we-need-new-models" class="slide level2">
 <h2>Why did we need new models?</h2>
-<div id="134c47f8" class="cell" data-execution_count="4">
+<div id="c63ffa57" class="cell" data-execution_count="4">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -568,7 +571,7 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 </section>
 <section id="the-overnight-run" class="slide level2">
 <h2>The overnight run</h2>
-<div id="ccfc1278" class="cell" data-execution_count="5">
+<div id="d4dc53ae" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -676,10 +679,10 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 <span id="cb2-5"><a href=""></a></span>
 <span id="cb2-6"><a href=""></a><span class="co"># while training: report often, and stop on a NaN</span></span>
 <span id="cb2-7"><a href=""></a><span class="cf">for</span> step, (x, y) <span class="kw">in</span> <span class="bu">enumerate</span>(loader):</span>
-<span id="cb2-8"><a href=""></a>    loss <span class="op">=</span> loss_fn(model(x), y)</span>
-<span id="cb2-9"><a href=""></a>    <span class="cf">if</span> <span class="kw">not</span> torch.isfinite(loss):</span>
-<span id="cb2-10"><a href=""></a>        <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"loss is </span><span class="sc">{</span>loss<span class="sc">.</span>item()<span class="sc">}</span><span class="ss"> at </span><span class="sc">{</span>step<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb2-11"><a href=""></a>    optimizer.zero_grad()</span>
+<span id="cb2-8"><a href=""></a>    optimizer.zero_grad()</span>
+<span id="cb2-9"><a href=""></a>    loss <span class="op">=</span> loss_fn(model(x), y)</span>
+<span id="cb2-10"><a href=""></a>    <span class="cf">if</span> <span class="kw">not</span> torch.isfinite(loss):</span>
+<span id="cb2-11"><a href=""></a>        <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"loss is </span><span class="sc">{</span>loss<span class="sc">.</span>item()<span class="sc">}</span><span class="ss"> at </span><span class="sc">{</span>step<span class="sc">}</span><span class="ss">"</span>)</span>
 <span id="cb2-12"><a href=""></a>    loss.backward()</span>
 <span id="cb2-13"><a href=""></a>    optimizer.step()</span>
 <span id="cb2-14"><a href=""></a>    <span class="cf">if</span> step <span class="op">%</span> <span class="dv">200</span> <span class="op">==</span> <span class="dv">0</span>:</span>
@@ -708,7 +711,7 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 </section>
 <section id="a-question-we-have-not-asked-why" class="slide level2">
 <h2>A question we have not asked: why?</h2>
-<div id="f34a6ca4" class="cell" data-execution_count="6">
+<div id="9d6ee1cb" class="cell" data-execution_count="6">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -725,7 +728,7 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 </section>
 <section id="what-we-could-read-in-our-models" class="slide level2">
 <h2>What we could read in our models</h2>
-<div id="63333007" class="cell" data-execution_count="7">
+<div id="a32eb0ae" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -741,7 +744,7 @@ Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker 
 </section>
 <section id="where-it-gets-hard" class="slide level2">
 <h2>Where it gets hard</h2>
-<div id="15a23171" class="cell" data-execution_count="8">
+<div id="0d705075" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -886,7 +889,7 @@ s_i = \left| \frac{\partial\, \text{score}_c}{\partial x_i} \right|
 </section>
 <section id="example-saliency-on-mnist" class="slide level2">
 <h2>Example: saliency on MNIST</h2>
-<div id="de2fa7b2" class="cell" data-execution_count="9">
+<div id="199c9cfd" class="cell" data-execution_count="9">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -903,7 +906,7 @@ s_i = \left| \frac{\partial\, \text{score}_c}{\partial x_i} \right|
 </section>
 <section id="example-a-model-that-learned-a-shortcut" class="slide level2">
 <h2>Example: a model that learned a shortcut</h2>
-<div id="47c65bff" class="cell" data-execution_count="10">
+<div id="ba7ae7a6" class="cell" data-execution_count="10">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure>
