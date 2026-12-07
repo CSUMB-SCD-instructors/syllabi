@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="23-review_and_explainability_files/libs/clipboard/clipboard.min.js"></script>
+<script src="23-review_and_explainability_files/libs/quarto-html/tabby.min.js"></script>
+<script src="23-review_and_explainability_files/libs/quarto-html/popper.min.js"></script>
+<script src="23-review_and_explainability_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="23-review_and_explainability_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="23-review_and_explainability_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="23-review_and_explainability_files/libs/quarto-html/quarto-syntax-highlighting-acf12a64177840b8d86f2d4f01b2e9fb.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
+
+  <meta name="author" content="Sam Ogden">
+  <title>How to Think About Machine Learning</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="23-review_and_explainability_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="23-review_and_explainability_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #24292e;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #24292e; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #d73a49; } /* Attribute */
+    code span.bn { color: #005cc5; } /* BaseN */
+    code span.bu { color: #d73a49; } /* BuiltIn */
+    code span.cf { color: #d73a49; } /* ControlFlow */
+    code span.ch { color: #032f62; } /* Char */
+    code span.cn { color: #005cc5; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #d73a49; } /* DataType */
+    code span.dv { color: #005cc5; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #d73a49; font-weight: bold; } /* Extension */
+    code span.fl { color: #005cc5; } /* Float */
+    code span.fu { color: #6f42c1; } /* Function */
+    code span.im { color: #032f62; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #d73a49; } /* Keyword */
+    code span.op { color: #24292e; } /* Operator */
+    code span.ot { color: #6f42c1; } /* Other */
+    code span.pp { color: #d73a49; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #005cc5; } /* SpecialChar */
+    code span.ss { color: #032f62; } /* SpecialString */
+    code span.st { color: #032f62; } /* String */
+    code span.va { color: #e36209; } /* Variable */
+    code span.vs { color: #032f62; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="23-review_and_explainability_files/libs/revealjs/dist/theme/quarto-ff105ce82bcf17f5734711849a8fa0c6.css">
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@latest/dist/katex.min.css">
+  <link href="23-review_and_explainability_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="23-review_and_explainability_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="23-review_and_explainability_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="23-review_and_explainability_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="23-review_and_explainability_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="23-review_and_explainability_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-last-updated="2026-12-07 10:02" class="quarto-title-block center">
+  <h1 class="title">How to Think About Machine Learning</h1>
+  <p class="subtitle">Advanced Machine Learning</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Sam Ogden 
+</div>
+</div>
+</div>
+
+</section>
+<section id="draft" class="title-slide slide level1 draft-slide center">
+<h1>DRAFT</h1>
+<p>This slide deck is still under active development. Expect changes before it is finalized.</p>
+</section>
+
+<section id="learning-objectives" class="slide level2">
+<h2>Learning objectives</h2>
+<ul>
+<li>Name the three things any model needs before training: data, a loss function and a model shape</li>
+<li>Explain CNNs, RNNs and transformers as guesses about where the connections in the data are</li>
+<li>Propose a first model for a new kind of data, and say how you would test it</li>
+<li>Check early in a training run that it is actually learning</li>
+<li>Explain why a trained model is hard to interpret, and name some proxies for explainability</li>
+</ul>
+<!--
+Drafted 2026-12-06. The LAST lecture (last day of instruction). Follows 22 (RL, RLHF, constitutional AI), which Sam finished in full, so nothing spills over.
+
+Purpose (Sam): a summary of how to think about machine learning, plus a little explainability, which can be wrapped into the review. Sam's key points, in his words:
+- ML is largely: we have data and find a way to get a good representation of it. CNNs do this with filters, RNNs with hidden state, transformers with attention; even true for linear models. So with a new problem, start with "what shape is this data and where might there be connections?"
+- The general approach: 1) identify the data's shape, 2) hypothesize a model shape, 3) test whether it does well on the data. SGD does the fitting.
+- What we need: 1) data, 2) a loss function, 3) a model shape, then hit go.
+- Learn to tell when things are going wrong EARLY, especially for large models and runs: "you don't want to find out at 11:50 that your model hasn't been making progress".
+- Explainability: SGD finds a generalized solution (or tries to), but not an easy one to interpret, and this gets worse as the data's shape gets complex. We can pull filters out of a CNN, but how do they combine into larger things? SGD only minimizes the loss; "most explainable" is not a loss we can differentiate, but we can think of proxies for it.
+
+Time budget: 100 minutes, including about 10 minutes of course evaluations while Sam steps out. Evaluations go at about the HALFWAY point (Sam, 2026-12-07), so students who arrive late can still fill them in: the slide sits between 'Find out early' and 'Explainability'. Target about 70-75 minutes of slides, leaving room for questions.
+
+Conventions: same as 19 to 22 (equation slides with a parts table; numbers only on Example slides; code last in a chunk; payoff boxes; flag palette and stripe), EXCEPT: Sam (2026-12-07) wants this run as a traditional REVIEW of earlier material, so NO challenge / Big Idea slides. Each section opens by looking back at what we did, and the old Big Idea sentences live in payoff boxes on the slide that reviews that idea.
+
+Progress tracker:
+
+## Title + Learning objectives                         [drafted]  ~2 min
+## The recipe {.section}                                 [drafted]  ~12 min   (review framing, 2026-12-07: opens looking back at fitting a line; the three ingredients across linear regression, CNN, chat model, with the data + loss + model shape payoff; the working loop: data shape, model shape, test; the loop in PyTorch)
+## Representations {.section}                            [drafted]  ~20 min   (why did we need new models? (flattening loses the shape); the course in one table, with the 'guess about the connections' payoff; a linear model on a learned representation; your turn: four new problems; some reasonable first guesses)
+## Find out early {.section}                             [drafted]  ~12 min   (the overnight run, checked at 11:50, with the 'prove it early' payoff; before you hit go: the checks we have used; the starting loss formula + Example; while it runs; code)
+## Course evaluations                                    [drafted]  ~10-12 min (at the halfway point; Sam steps out; QR code from Sam in assets/23-review_and_explainability/course-eval-qr.png)
+## Explainability {.section}                             [drafted]  ~17 min   (a question we have not asked: why? (X-ray); what we could read in our models; where it gets hard; why SGD doesn't help, with the 'not in the loss' payoff; proxies; sparsity; probes; saliency equation, Example on MNIST, Example with a corner marker on every training 3 (right for the wrong reason, ties to the X-ray), saliency code. Saliency numbers are hardcoded in bullets from saliency.npz (98.2% plain; marker model calls 72% of marked non-3s a 3, 2.8% on clean 3s): recheck after a rerun)
+## Summary {.section}                                    [drafted]  ~4 min    (key ideas, where to start with a new problem, thank you)
+
+Cut candidates if long: "Probes", "Example: saliency on MNIST" (keep the marker one), the sparsity equation slide (keep it in the proxies table), the "while it runs" code slide, the second exercise slide (talk through the answers instead).
+-->
+<style>.reveal-viewport::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 7px; z-index: 50; background: linear-gradient(to bottom, #5BCEFA 0 20%, #F5A9B8 20% 40%, #ffffff 40% 60%, #F5A9B8 60% 80%, #5BCEFA 80% 100%); }
+.reveal .best { background: #fbe1e8; color: #a8325a; font-weight: 700; padding: 0 0.3em; border-radius: 4px; }
+.reveal .payoff { margin-top: 0.9em; padding: 0.45em 0.9em; background: #d6f1fc; border-left: 8px solid #2A9BD0; border-radius: 6px; font-weight: 600; }</style>
+</section>
+<section id="the-recipe" class="slide level2 section">
+<h2>The recipe</h2>
+<p>What every model in this course had in common</p>
+</section>
+<section id="where-we-started-fitting-a-line" class="slide level2">
+<h2>Where we started: fitting a line</h2>
+<div id="14f52df4" class="cell" data-execution_count="2">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="23-review_and_explainability_files/figure-revealjs/cell-3-output-1.png" class="quarto-figure quarto-figure-center" width="750" height="260"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The <strong>data</strong> stays fixed. The <strong>model shape</strong>, here <span class="math inline">\hat{y} = wx + b</span>, is our hypothesis about it</li>
+<li>A <strong>loss</strong>, the mean squared error, measures how well a choice of <span class="math inline">w</span> and <span class="math inline">b</span> fits</li>
+<li><strong>Gradient descent</strong> follows the gradient of the loss downhill, one step at a time</li>
+</ul>
+</section>
+<section id="the-same-three-ingredients-every-time" class="slide level2 smaller">
+<h2>The same three ingredients, every time</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Linear regression</th>
+<th>A digit classifier</th>
+<th>A chat model</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Data</strong></td>
+<td><span class="math inline">(x, y)</span> points</td>
+<td>Images with their labels</td>
+<td>Text from the web, then prompts with good responses</td>
+</tr>
+<tr class="even">
+<td><strong>Loss function</strong></td>
+<td>Mean squared error</td>
+<td>Cross-entropy</td>
+<td>Cross-entropy on the next token</td>
+</tr>
+<tr class="odd">
+<td><strong>Model shape</strong></td>
+<td><span class="math inline">\hat{y} = wx + b</span></td>
+<td>Convolution layers, then a linear layer</td>
+<td>A transformer</td>
+</tr>
+<tr class="even">
+<td><strong>Then</strong></td>
+<td>SGD adjusts the weights to lower the loss</td>
+<td>The same</td>
+<td>The same</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Even RL fits: the agent makes its own data by playing, and REINFORCE turns the rewards into a loss</li>
+</ul>
+<div class="payoff">
+<p>Every model needed the same three things: data, a loss function and a model shape. Then SGD did the fitting.</p>
+</div>
+</section>
+<section id="the-working-loop" class="slide level2">
+<h2>The working loop</h2>
+<div id="5b86b607" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="23-review_and_explainability_files/figure-revealjs/cell-4-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="231"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The model shape is a <strong>hypothesis</strong> about the data. The data stays fixed</li>
+<li>Training finds the best weights for that shape. Testing on validation data tells us whether the shape was a good guess</li>
+</ul>
+<div class="payoff">
+<p>A model shape is a hypothesis, and the validation set is the experiment that tests it.</p>
+</div>
+</section>
+<section id="the-training-loop-we-kept-writing" class="slide level2">
+<h2>The training loop we kept writing</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href=""></a><span class="co"># 1. the data</span></span>
+<span id="cb1-2"><a href=""></a>loader <span class="op">=</span> DataLoader(train_set, batch_size<span class="op">=</span><span class="dv">64</span>, shuffle<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-3"><a href=""></a></span>
+<span id="cb1-4"><a href=""></a><span class="co"># 2. the model shape</span></span>
+<span id="cb1-5"><a href=""></a>model <span class="op">=</span> nn.Sequential(nn.Flatten(), nn.Linear(<span class="dv">784</span>, <span class="dv">10</span>))</span>
+<span id="cb1-6"><a href=""></a></span>
+<span id="cb1-7"><a href=""></a><span class="co"># 3. the loss function</span></span>
+<span id="cb1-8"><a href=""></a>loss_fn <span class="op">=</span> nn.CrossEntropyLoss()</span>
+<span id="cb1-9"><a href=""></a></span>
+<span id="cb1-10"><a href=""></a><span class="co"># then hit go: SGD does the rest</span></span>
+<span id="cb1-11"><a href=""></a>optimizer <span class="op">=</span> torch.optim.SGD(model.parameters(), lr<span class="op">=</span><span class="fl">0.01</span>)</span>
+<span id="cb1-12"><a href=""></a><span class="cf">for</span> x, y <span class="kw">in</span> loader:</span>
+<span id="cb1-13"><a href=""></a>    loss <span class="op">=</span> loss_fn(model(x), y)</span>
+<span id="cb1-14"><a href=""></a>    optimizer.zero_grad()</span>
+<span id="cb1-15"><a href=""></a>    loss.backward()</span>
+<span id="cb1-16"><a href=""></a>    optimizer.step()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="representations" class="slide level2 section">
+<h2>Representations</h2>
+<p>The model shape is a guess about the data</p>
+</section>
+<section id="why-did-we-need-new-models" class="slide level2">
+<h2>Why did we need new models?</h2>
+<div id="134c47f8" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="23-review_and_explainability_files/figure-revealjs/cell-5-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="240"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>An MLP can take any of these, flattened into one long list of numbers, but flattening throws away which values belong together</li>
+<li>Each new model in the course was built around one of these shapes</li>
+</ul>
+</section>
+<section id="the-course-in-one-table" class="slide level2 smaller">
+<h2>The course in one table</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>The data</th>
+<th>Where the connections are</th>
+<th>The model</th>
+<th>How it builds them in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A table of features</td>
+<td>Each feature counts on its own</td>
+<td>Linear model</td>
+<td>One weight per feature</td>
+</tr>
+<tr class="even">
+<td>Images</td>
+<td>Between nearby pixels</td>
+<td>CNN</td>
+<td>Small filters, slid across the image</td>
+</tr>
+<tr class="odd">
+<td>Sequences</td>
+<td>With the steps that came before</td>
+<td>RNN</td>
+<td>A hidden state, carried from step to step</td>
+</tr>
+<tr class="even">
+<td>Sequences</td>
+<td>Between any two words, however far apart</td>
+<td>Transformer</td>
+<td>Attention: each word looks at every other word</td>
+</tr>
+<tr class="odd">
+<td>No dataset at all</td>
+<td>Between an action and the rewards it leads to</td>
+<td>RL agent</td>
+<td>Values or a policy, learned by playing</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Each row was built because the row above it missed a connection: an MLP ignores which pixels are neighbours, and an RNN struggles to link words far apart</li>
+</ul>
+<div class="payoff">
+<p>Each model is a guess about where the connections in the data are. Build the right guess in, and SGD has far less to learn.</p>
+</div>
+</section>
+<section id="a-linear-model-on-a-learned-representation" class="slide level2">
+<h2>A linear model on a learned representation</h2>
+<ul>
+<li>A <strong>representation</strong> is the list of numbers a model turns its input into, on the way to an answer</li>
+<li>Almost every model in this course ends with a <strong>linear layer</strong> on top of a representation it learned</li>
+<li>Filters, hidden states and attention are all ways of building a better representation for that last layer</li>
+<li>SGD learns both at once: the representation, and the linear model on top of it</li>
+</ul>
+<div class="payoff">
+<p>Even a linear model fits this pattern: its representation is just the raw features. Deeper models learn a better one.</p>
+</div>
+</section>
+<section id="your-turn-what-shape-is-this-data" class="slide level2 smaller">
+<h2>Your turn: what shape is this data?</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>What shape is the data?</th>
+<th>Where might the connections be?</th>
+<th>A first model to try?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Sensor readings from a factory machine, to warn before it breaks down</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>A spreadsheet of house sales</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Who follows whom on a social network</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Photos paired with their captions</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="some-reasonable-first-guesses" class="slide level2 smaller">
+<h2>Some reasonable first guesses</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Shape</th>
+<th>Where the connections are</th>
+<th>A first model to try</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Machine sensors</td>
+<td>A sequence, several numbers per step</td>
+<td>Nearby moments, and trends over minutes</td>
+<td>A 1D CNN or an RNN; a transformer if the trends are long</td>
+</tr>
+<tr class="even">
+<td>House sales</td>
+<td>A table, one row per sale</td>
+<td>Mostly each column on its own</td>
+<td>A linear model as the baseline, then an MLP</td>
+</tr>
+<tr class="odd">
+<td>Who follows whom</td>
+<td>A <strong>graph</strong>: people and the links between them</td>
+<td>Between each person and the people they link to</td>
+<td>A graph neural network: each person mixes in their neighbours, like a filter over a graph (not covered)</td>
+</tr>
+<tr class="even">
+<td>Photos with captions</td>
+<td>An image, and a sequence</td>
+<td>Within each, and between them</td>
+<td>A CNN for the photo and a transformer for the caption, trained so matching pairs land close (the twin-network idea)</td>
+</tr>
+</tbody>
+</table>
+<div class="payoff">
+<p>Start with the basic model that fits the shape, then test it. The working loop tells you what to try next.</p>
+</div>
+</section>
+<section id="find-out-early" class="slide level2 section">
+<h2>Find out early</h2>
+<p>Do not learn at 11:50 that it never trained</p>
+</section>
+<section id="the-overnight-run" class="slide level2">
+<h2>The overnight run</h2>
+<div id="ccfc1278" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="23-review_and_explainability_files/figure-revealjs/cell-6-output-1.png" class="quarto-figure quarto-figure-center" width="1177" height="231"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>A big model, trained overnight for a midnight deadline. At 11:50 we look for the first time: the loss never moved</li>
+<li>Six hours gone, and every check that would have caught it takes seconds</li>
+</ul>
+<div class="payoff">
+<p>A run should prove it is learning in its first few minutes, not at the deadline.</p>
+</div>
+</section>
+<section id="before-you-hit-go-the-checks-we-have-used" class="slide level2">
+<h2>Before you hit go: the checks we have used</h2>
+<ul>
+<li><strong>Look at the data</strong>: plot a few examples with their labels. Do the labels match?</li>
+<li><strong>Check the shapes</strong>: push one batch through the model and print each layer’s output shape</li>
+<li><strong>Check the starting loss</strong>: an untrained model should score about as well as a random guess</li>
+<li><strong>Overfit one batch</strong>: train on the same small batch over and over. A working model and loop can memorize it</li>
+</ul>
+<div class="payoff">
+<p>Each check takes seconds, and each one catches a bug that would otherwise cost the whole run.</p>
+</div>
+</section>
+<section id="the-starting-loss" class="slide level2">
+<h2>The starting loss</h2>
+<p><span class="math display">
+\text{starting loss} \approx -\log\Big(\frac{1}{C}\Big) = \log(C)
+</span></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">C</span></td>
+<td>The number of classes the model chooses between</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\frac{1}{C}</span></td>
+<td>The probability an untrained model gives each class: it has no reason to prefer any</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">-\log\big(\cdot\big)</span></td>
+<td>Cross-entropy for that probability on the right class</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="example-checking-the-starting-loss" class="slide level2">
+<h2>Example: checking the starting loss</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Classes <span class="math inline">C</span></th>
+<th>Expected starting loss <span class="math inline">\log(C)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Digits</td>
+<td>10</td>
+<td>2.30</td>
+</tr>
+<tr class="even">
+<td>A language model’s next token</td>
+<td>50,000</td>
+<td>10.8</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A digit model that <strong>starts</strong> at 2.3 is set up as expected. One that starts at 40 has a bug, often a scaling problem in the inputs or a doubled softmax</li>
+<li>A digit model that <strong>stays</strong> at 2.3 for an hour has learned nothing: that was the overnight run</li>
+</ul>
+</section>
+<section id="while-it-runs" class="slide level2">
+<h2>While it runs</h2>
+<ul>
+<li><strong>Report often</strong>: print the loss every few hundred steps, not once an epoch. A big run’s epoch can take hours</li>
+<li><strong>Stop on a NaN</strong>: if the loss is not a number, every step after it is wasted</li>
+<li><strong>Plot training and validation together</strong>, and compare with a baseline</li>
+<li><strong>Save checkpoints</strong>, so a crash or a late spike in validation loss does not cost the whole run</li>
+<li><strong>Run small first</strong>: a slice of the data and a smaller model, until the curves look healthy</li>
+</ul>
+</section>
+<section id="checking-early-in-pytorch" class="slide level2">
+<h2>Checking early, in PyTorch</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href=""></a><span class="co"># before training: the loss should start near log(C)</span></span>
+<span id="cb2-2"><a href=""></a>x, y <span class="op">=</span> <span class="bu">next</span>(<span class="bu">iter</span>(loader))</span>
+<span id="cb2-3"><a href=""></a>start <span class="op">=</span> loss_fn(model(x), y).item()</span>
+<span id="cb2-4"><a href=""></a><span class="bu">print</span>(<span class="ss">f"start </span><span class="sc">{</span>start<span class="sc">:.2f}</span><span class="ss">, expected </span><span class="sc">{</span>math<span class="sc">.</span>log(C)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb2-5"><a href=""></a></span>
+<span id="cb2-6"><a href=""></a><span class="co"># while training: report often, and stop on a NaN</span></span>
+<span id="cb2-7"><a href=""></a><span class="cf">for</span> step, (x, y) <span class="kw">in</span> <span class="bu">enumerate</span>(loader):</span>
+<span id="cb2-8"><a href=""></a>    loss <span class="op">=</span> loss_fn(model(x), y)</span>
+<span id="cb2-9"><a href=""></a>    <span class="cf">if</span> <span class="kw">not</span> torch.isfinite(loss):</span>
+<span id="cb2-10"><a href=""></a>        <span class="cf">raise</span> <span class="pp">RuntimeError</span>(<span class="ss">f"loss is </span><span class="sc">{</span>loss<span class="sc">.</span>item()<span class="sc">}</span><span class="ss"> at </span><span class="sc">{</span>step<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-11"><a href=""></a>    optimizer.zero_grad()</span>
+<span id="cb2-12"><a href=""></a>    loss.backward()</span>
+<span id="cb2-13"><a href=""></a>    optimizer.step()</span>
+<span id="cb2-14"><a href=""></a>    <span class="cf">if</span> step <span class="op">%</span> <span class="dv">200</span> <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb2-15"><a href=""></a>        <span class="bu">print</span>(<span class="ss">f"step </span><span class="sc">{</span>step<span class="sc">}</span><span class="ss">: loss </span><span class="sc">{</span>loss<span class="sc">.</span>item()<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="course-evaluations" class="slide level2">
+<h2>Course evaluations</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p><img data-src="assets/23-review_and_explainability/course-eval-qr.png" alt="QR code for the course evaluation" width="520"></p>
+</div><div class="column" style="width:60%;">
+<div class="box center">
+<p>Please take about 10 minutes now to fill in the course evaluation. I will step out of the room.</p>
+</div>
+<p><br></p>
+<ul>
+<li>Scan the code to open the evaluation</li>
+<li>Specific comments help most: what helped you learn, what did not, and what you would change</li>
+<li>They change how this course runs next time</li>
+</ul>
+</div></div>
+</section>
+<section id="explainability" class="slide level2 section">
+<h2>Explainability</h2>
+<p>Why did the model say that?</p>
+</section>
+<section id="a-question-we-have-not-asked-why" class="slide level2">
+<h2>A question we have not asked: why?</h2>
+<div id="f34a6ca4" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="23-review_and_explainability_files/figure-revealjs/cell-7-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="212"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The model is accurate on the validation set. A doctor asks what in the image made it say “pneumonia”</li>
+<li>X-ray models have been found to pick up which hospital took the image, from markings at the edge, instead of looking only at the lungs</li>
+<li>All course, we judged a model by its loss and accuracy. Here, being right is not enough: we need to know <strong>why</strong> it is right</li>
+</ul>
+</section>
+<section id="what-we-could-read-in-our-models" class="slide level2">
+<h2>What we could read in our models</h2>
+<div id="63333007" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="23-review_and_explainability_files/figure-revealjs/cell-8-output-1.png" class="quarto-figure quarto-figure-center" width="982" height="313"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Linear regression</strong>: each weight says how much one feature pushes the answer up or down</li>
+<li><strong>A CNN’s first layer</strong>: each filter is a small pattern we can plot, as we did with edge filters, and its output shows where that pattern appears</li>
+</ul>
+</section>
+<section id="where-it-gets-hard" class="slide level2">
+<h2>Where it gets hard</h2>
+<div id="15a23171" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="23-review_and_explainability_files/figure-revealjs/cell-9-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="164"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Later layers combine filters, then combine those combinations. We can no longer plot what a unit means</li>
+<li>One unit can respond to several unrelated things, and one idea can be spread over many units</li>
+<li>The more complex the data’s shape, the more tangled the learned representation gets</li>
+</ul>
+</section>
+<section id="why-sgd-doesnt-help" class="slide level2">
+<h2>Why SGD doesn’t help</h2>
+<ul>
+<li>SGD follows the gradient of the loss, and only the loss</li>
+<li>Many different weight settings reach about the same loss. SGD settles on whichever one it reaches first, readable or not</li>
+<li>“How explainable is this model?” has no formula we can differentiate, so we cannot add it to the loss directly</li>
+</ul>
+<div class="payoff">
+<p>SGD finds weights that lower the loss, not weights we can read. Explainability is not in the loss, so we do not get it for free.</p>
+</div>
+</section>
+<section id="proxies-for-explainability" class="slide level2 smaller">
+<h2>Proxies for explainability</h2>
+<p>Instead we use <strong>proxies</strong>: things we can measure, or differentiate, that tend to make a model easier to read.</p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Proxy</th>
+<th>The idea</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Choose a basic model</strong></td>
+<td>When an explanation is required, accept a linear model’s lower accuracy in exchange for weights we can read</td>
+</tr>
+<tr class="even">
+<td><strong>Sparsity</strong></td>
+<td>Add a penalty to the loss, so most weights go to zero and only a few inputs matter</td>
+</tr>
+<tr class="odd">
+<td><strong>Probes</strong></td>
+<td>Test whether a layer holds an idea we can name</td>
+</tr>
+<tr class="even">
+<td><strong>Saliency</strong></td>
+<td>Ask which input values would change the answer most</td>
+</tr>
+<tr class="odd">
+<td><strong>Attention weights</strong></td>
+<td>Show where a transformer looked. Tempting, but where it looked is not the same as why</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="sparsity-a-penalty-we-can-differentiate" class="slide level2">
+<h2>Sparsity: a penalty we can differentiate</h2>
+<p><span class="math display">
+\text{loss} = L(\hat{y}, y) + \lambda \sum_i |w_i|
+</span></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">L(\hat{y}, y)</span></td>
+<td>The usual loss, such as cross-entropy</td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\sum_i \lvert w_i \rvert</span></td>
+<td>The total size of the weights</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\lambda</span></td>
+<td>How much we care about few weights, compared with fitting the data</td>
+</tr>
+</tbody>
+</table>
+<div class="payoff">
+<p>Weight decay penalizes squared weights, which shrinks them. The absolute value pushes many weights to zero, so fewer inputs matter.</p>
+</div>
+</section>
+<section id="probes-what-does-a-layer-know" class="slide level2">
+<h2>Probes: what does a layer know?</h2>
+<ul>
+<li>Freeze a trained model, and take the outputs of one layer</li>
+<li>Train a small <strong>linear model</strong> on those outputs to predict something we can name: is there a lung edge here, or is this word a verb?</li>
+<li>If the probe does well, that layer holds the idea in an easy-to-read form</li>
+<li>It is the transfer-learning trick, freeze the features and train a new head, used to ask a question instead of solving a task</li>
+</ul>
+</section>
+<section id="saliency-ask-the-gradient" class="slide level2">
+<h2>Saliency: ask the gradient</h2>
+<p><span class="math display">
+s_i = \left| \frac{\partial\, \text{score}_c}{\partial x_i} \right|
+</span></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\text{score}_c</span></td>
+<td>The score for the class the model predicted, <span class="math inline">c</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">x_i</span></td>
+<td>One input value, such as one pixel</td>
+</tr>
+<tr class="odd">
+<td><span class="math inline">\left\lvert \frac{\partial\, \text{score}_c}{\partial x_i} \right\rvert</span></td>
+<td>How much the score changes when this pixel changes a little. We keep only the size</td>
+</tr>
+</tbody>
+</table>
+<div class="payoff">
+<p>Backpropagation again, but for the input instead of the weights.</p>
+</div>
+</section>
+<section id="example-saliency-on-mnist" class="slide level2">
+<h2>Example: saliency on MNIST</h2>
+<div id="de2fa7b2" class="cell" data-execution_count="9">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="23-review_and_explainability_files/figure-revealjs/cell-10-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="171"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>A small CNN, trained on MNIST for two epochs: 98% validation accuracy</li>
+<li>The bright pixels are the ones that would change the predicted class’s score the most</li>
+<li>They sit on and around the strokes, where adding or removing ink would change the digit</li>
+</ul>
+</section>
+<section id="example-a-model-that-learned-a-shortcut" class="slide level2">
+<h2>Example: a model that learned a shortcut</h2>
+<div id="47c65bff" class="cell" data-execution_count="10">
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="23-review_and_explainability_files/figure-revealjs/cell-11-output-1.png" class="quarto-figure quarto-figure-center" width="1182" height="221"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The same CNN, but in training <strong>every 3 had a small square in its corner</strong>, like a hospital’s marking on an X-ray</li>
+<li>Add the square to other digits, and it calls 72% of them a 3. The saliency map lights up the corner</li>
+<li>On clean 3s, without the square, it gets only 3% right: it never learned what a 3 looks like</li>
+</ul>
+</section>
+<section id="saliency-in-pytorch" class="slide level2">
+<h2>Saliency in PyTorch</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href=""></a><span class="co"># ask for the gradient for the input, not the weights</span></span>
+<span id="cb3-2"><a href=""></a>x <span class="op">=</span> image.unsqueeze(<span class="dv">0</span>).requires_grad_()</span>
+<span id="cb3-3"><a href=""></a>scores <span class="op">=</span> model(x)</span>
+<span id="cb3-4"><a href=""></a>c <span class="op">=</span> scores.argmax()</span>
+<span id="cb3-5"><a href=""></a></span>
+<span id="cb3-6"><a href=""></a><span class="co"># backpropagate from the predicted class's score</span></span>
+<span id="cb3-7"><a href=""></a>scores[<span class="dv">0</span>, c].backward()</span>
+<span id="cb3-8"><a href=""></a></span>
+<span id="cb3-9"><a href=""></a><span class="co"># a big gradient: this pixel changes the answer most</span></span>
+<span id="cb3-10"><a href=""></a>saliency <span class="op">=</span> x.grad.<span class="bu">abs</span>().squeeze()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Plot <code>saliency</code> as an image: the bright pixels are where the model is most sensitive</li>
+<li>For the X-ray model, bright markings at the edge would be a warning sign, as the corner square was</li>
+</ul>
+</section>
+<section id="summary" class="slide level2 section">
+<h2>Summary</h2>
+</section>
+<section id="key-ideas" class="slide level2">
+<h2>Key ideas</h2>
+<ul>
+<li>Machine learning needs three things: data, a loss function and a model shape. Then SGD does the fitting</li>
+<li>A model shape is a guess about where the connections in the data are: filters, hidden states, attention</li>
+<li>Almost every model is a linear model on a representation it learned</li>
+<li>Make a run prove it is learning early: the starting loss, one overfit batch, and frequent reports</li>
+<li>SGD minimizes the loss, not how hard the model is to read. Explainability needs proxies we choose on purpose</li>
+</ul>
+</section>
+<section id="where-to-start-with-a-new-problem" class="slide level2">
+<h2>Where to start with a new problem</h2>
+<ol type="1">
+<li>What shape is the data, and where might the connections be?</li>
+<li>Pick the basic model that fits that shape, and a baseline to beat</li>
+<li>Choose the loss function, then check the starting loss and overfit one batch</li>
+<li>Hit go, and watch the training and validation curves from the first minutes</li>
+<li>Test on validation data, revise the guess, and repeat</li>
+</ol>
+</section>
+<section id="thank-you" class="slide level2">
+<h2>Thank you!</h2>
+<div class="big-idea">
+<p>Good luck with your final projects.</p>
+</div>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>CST463 · Advanced Machine Learning</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="23-review_and_explainability_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="23-review_and_explainability_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="23-review_and_explainability_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="23-review_and_explainability_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="23-review_and_explainability_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="23-review_and_explainability_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="23-review_and_explainability_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="23-review_and_explainability_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="23-review_and_explainability_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="23-review_and_explainability_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard","boardmarkerWidth":3,"chalkWidth":3},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'fast',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1600,
+
+        height: 900,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 6.0e-2,
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

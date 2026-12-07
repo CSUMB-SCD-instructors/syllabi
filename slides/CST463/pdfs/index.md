@@ -33,4 +33,4 @@ Printable slide handouts for CST463.
 | The Transformer | [Open](The-Transformer.pdf) |
 | Pretraining and Adapting Language Models | [Open](Pretraining-and-Adapting-Language-Models.pdf) |
 | Reinforcement Learning and Learning from Feedback | [Open](Reinforcement-Learning-and-Learning-from-Feedback.pdf) |
-| CST463 Advanced Machine Learning | [Open](CST463-Advanced-Machine-Learning.pdf) |
+| How to Think About Machine Learning | [Open](How-to-Think-About-Machine-Learning.pdf) |

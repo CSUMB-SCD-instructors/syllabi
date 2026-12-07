@@ -35,4 +35,4 @@ PDF handouts are available in [pdfs/](pdfs/).
 | The Transformer | beta | [Open](20-transformer.html) | [PDF](pdfs/The-Transformer.pdf) |
 | Pretraining and Adapting Language Models | beta | [Open](21-pretraining.html) | [PDF](pdfs/Pretraining-and-Adapting-Language-Models.pdf) |
 | Reinforcement Learning and Learning from Feedback | beta | [Open](22-reinforcement_learning.html) | [PDF](pdfs/Reinforcement-Learning-and-Learning-from-Feedback.pdf) |
-| CST463 Advanced Machine Learning | final | [Open](index.html) | [PDF](pdfs/CST463-Advanced-Machine-Learning.pdf) |
+| How to Think About Machine Learning | beta | [Open](23-review_and_explainability.html) | [PDF](pdfs/How-to-Think-About-Machine-Learning.pdf) |
