@@ -32,7 +32,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="ostep-56-cryptography_files/libs/revealjs/dist/theme/quarto-69dc31cf099b5f89c638c7a809687b67.css">
+  <link rel="stylesheet" href="ostep-56-cryptography_files/libs/revealjs/dist/theme/quarto-c408956c76a5cf1a4dc28f529f3d2fca.css">
   <link rel="stylesheet" href="assets/styles.css">
   <link href="ostep-56-cryptography_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="ostep-56-cryptography_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -132,7 +132,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-chapter="OSTEP 56" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/security-crypto.pdf" data-last-updated="2026-12-03 11:10" class="quarto-title-block center">
+<section id="title-slide" data-chapter="OSTEP 56" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/security-crypto.pdf" data-last-updated="2026-12-09 12:59" class="quarto-title-block center">
   <h1 class="title">Cryptography</h1>
   <p class="subtitle">OSTEP 56</p>
 
@@ -320,12 +320,12 @@ Goal: agree on a shared secret, then switch to fast symmetric encryption.
 <h2>Computationally Infeasible</h2>
 
 <img data-src="assets/ostep-56-cryptography/computationally-infeasible.png" class="r-stretch"></section>
-<section id="hash-collisions-sha-1" class="slide level2">
+<section id="hash-collisions-sha-1" class="slide level2 smaller">
 <h2>Hash Collisions: SHA-1</h2>
 <div class="columns">
-<div class="column" style="width:55%;">
+<div class="column" style="width:45%;">
 <p><img data-src="assets/ostep-56-cryptography/hash-collisions.png"></p>
-</div><div class="column" style="width:45%;">
+</div><div class="column" style="width:55%;">
 <ul>
 <li>A <strong>collision</strong> means two different inputs have the same hash output</li>
 <li>SHA-1 collisions were demonstrated publicly in <strong>2017</strong> (Google)</li>
@@ -585,8 +585,13 @@ Goal: agree on a shared secret, then switch to fast symmetric encryption.
 <li>We mix asymmetric + symmetric because performance and key distribution both matter</li>
 <li>Most real-world breaks are operational or implementation failures, not “math is wrong”</li>
 </ul>
-
 </section>
+<section id="course-evaluations" class="slide level2">
+<h2>Course Evaluations</h2>
+<p>Please take a few minutes to fill out the course evaluation. Your feedback shapes how this class runs next time!</p>
+
+
+<img data-src="assets/ostep-56-cryptography/course-evals-qr.png" class="quarto-figure quarto-figure-center r-stretch"></section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
@@ -618,7 +623,7 @@ Goal: agree on a shared secret, then switch to fast symmetric encryption.
       Reveal.initialize({
 'controlsAuto': false,
 'previewLinksAuto': false,
-'pdfSeparateFragments': false,
+'pdfSeparateFragments': true,
 'autoAnimateEasing': "ease",
 'autoAnimateDuration': 1,
 'autoAnimateUnmatched': true,
