@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="ostep-20-22-multi-level-paging_files/libs/clipboard/clipboard.min.js"></script>
+<script src="ostep-20-22-multi-level-paging_files/libs/quarto-html/tabby.min.js"></script>
+<script src="ostep-20-22-multi-level-paging_files/libs/quarto-html/popper.min.js"></script>
+<script src="ostep-20-22-multi-level-paging_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="ostep-20-22-multi-level-paging_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ostep-20-22-multi-level-paging_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="ostep-20-22-multi-level-paging_files/libs/quarto-html/quarto-syntax-highlighting-acf12a64177840b8d86f2d4f01b2e9fb.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
+
+  <meta name="author" content="Sam Ogden (slides by Glenn Bruns)">
+  <title>Multi-level Paging</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="ostep-20-22-multi-level-paging_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="ostep-20-22-multi-level-paging_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="ostep-20-22-multi-level-paging_files/libs/revealjs/dist/theme/quarto-c408956c76a5cf1a4dc28f529f3d2fca.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link href="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-chapter="OSTEP 20" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/vm-smalltables.pdf" data-last-updated="2026-12-17 17:12" class="quarto-title-block center">
+  <h1 class="title">Multi-level Paging</h1>
+  <p class="subtitle">Chapter 20</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Sam Ogden (slides by Glenn Bruns) 
+</div>
+</div>
+</div>
+
+</section>
+<section id="draft" class="title-slide slide level1 draft-slide center">
+<h1>DRAFT</h1>
+<p>This slide deck is still under active development. Expect changes before it is finalized.</p>
+</section>
+
+<section id="learning-outcomes" class="slide level2">
+<h2>Learning outcomes</h2>
+<p>After this lecture, you should be able to:</p>
+<ul>
+<li>Explain the reasons why multi-level paging is used</li>
+<li>Understand why sparse address spaces benefit from paging hierarchies</li>
+<li>Use multi-level page tables to reduce page table overhead</li>
+<li>Manually perform (trace) address translation with multi-level paging</li>
+</ul>
+</section>
+<section id="recap-problems-with-paging" class="slide level2">
+<h2>Recap: Problems with paging</h2>
+<ul>
+<li><strong>address translation is slow</strong></li>
+<li><strong>page tables are big</strong></li>
+</ul>
+<div class="box">
+<p>The translation look-aside buffer (TLB) addresses the speed problem.</p>
+</div>
+</section>
+<section id="problem-big-page-tables" class="slide level2">
+<h2>Problem: big page tables</h2>
+<p>With a 32 bit address space and 4 KB page size, about <strong>4 MB per page table</strong>.</p>
+<p>And <strong>one page table per process</strong>.</p>
+</section>
+<section id="a-solution-idea-make-pages-bigger" class="slide level2">
+<h2>A solution idea: make pages bigger</h2>
+<div class="columns">
+<div class="column" style="width:60%;">
+<p>With a 32 bit address space and a page size of 4 KB, a page table will have about a million entries.</p>
+<div class="exercise">
+<p>How many entries if the page size changed to 64 KB?</p>
+</div>
+<p>. . .</p>
+<div class="box">
+<p>Problem: “internal fragmentation”</p>
+</div>
+</div><div class="column" style="width:40%;">
+<div class="cell" data-fig-height="6.6" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="634" viewbox="0.00 0.00 323.00 440.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 436)">
+<title>G</title>
+<!-- small -->
+<g id="node1" class="node">
+<title>small</title>
+<polygon fill="#fdd9a6" stroke="transparent" points="8,-4 8,-428 140,-428 140,-4 8,-4"></polygon>
+<polygon fill="none" stroke="black" points="8,-414 8,-428 140,-428 140,-414 8,-414"></polygon>
+<polygon fill="none" stroke="black" points="8,-400 8,-414 140,-414 140,-400 8,-400"></polygon>
+<polygon fill="none" stroke="black" points="8,-386 8,-400 140,-400 140,-386 8,-386"></polygon>
+<polygon fill="none" stroke="black" points="8,-372 8,-386 140,-386 140,-372 8,-372"></polygon>
+<polygon fill="none" stroke="black" points="8,-358 8,-372 140,-372 140,-358 8,-358"></polygon>
+<polygon fill="none" stroke="black" points="8,-344 8,-358 140,-358 140,-344 8,-344"></polygon>
+<polygon fill="none" stroke="black" points="8,-330 8,-344 140,-344 140,-330 8,-330"></polygon>
+<polygon fill="none" stroke="black" points="8,-316 8,-330 140,-330 140,-316 8,-316"></polygon>
+<polygon fill="none" stroke="black" points="8,-302 8,-316 140,-316 140,-302 8,-302"></polygon>
+<polygon fill="none" stroke="black" points="8,-288 8,-302 140,-302 140,-288 8,-288"></polygon>
+<polygon fill="none" stroke="black" points="8,-274 8,-288 140,-288 140,-274 8,-274"></polygon>
+<polygon fill="none" stroke="black" points="8,-260 8,-274 140,-274 140,-260 8,-260"></polygon>
+<polygon fill="none" stroke="black" points="8,-246 8,-260 140,-260 140,-246 8,-246"></polygon>
+<polygon fill="none" stroke="black" points="8,-232 8,-246 140,-246 140,-232 8,-232"></polygon>
+<polygon fill="none" stroke="black" points="8,-218 8,-232 140,-232 140,-218 8,-218"></polygon>
+<polygon fill="none" stroke="black" points="8,-204 8,-218 140,-218 140,-204 8,-204"></polygon>
+<polygon fill="none" stroke="black" points="8,-190 8,-204 140,-204 140,-190 8,-190"></polygon>
+<polygon fill="none" stroke="black" points="8,-176 8,-190 140,-190 140,-176 8,-176"></polygon>
+<polygon fill="none" stroke="black" points="8,-162 8,-176 140,-176 140,-162 8,-162"></polygon>
+<polygon fill="none" stroke="black" points="8,-148 8,-162 140,-162 140,-148 8,-148"></polygon>
+<polygon fill="none" stroke="black" points="8,-134 8,-148 140,-148 140,-134 8,-134"></polygon>
+<polygon fill="none" stroke="black" points="8,-120 8,-134 140,-134 140,-120 8,-120"></polygon>
+<polygon fill="none" stroke="black" points="8,-106 8,-120 140,-120 140,-106 8,-106"></polygon>
+<polygon fill="none" stroke="black" points="8,-92 8,-106 140,-106 140,-92 8,-92"></polygon>
+<polygon fill="none" stroke="black" points="8,-78 8,-92 140,-92 140,-78 8,-78"></polygon>
+<polygon fill="none" stroke="black" points="8,-64 8,-78 140,-78 140,-64 8,-64"></polygon>
+<polygon fill="none" stroke="black" points="8,-50 8,-64 140,-64 140,-50 8,-50"></polygon>
+<polygon fill="none" stroke="black" points="8,-36 8,-50 140,-50 140,-36 8,-36"></polygon>
+<polygon fill="white" stroke="transparent" points="8,-4 8,-36 140,-36 140,-4 8,-4"></polygon>
+<text text-anchor="start" x="9.97" y="-12.4" font-family="Helvetica,sans-Serif" font-size="24.00">small pages</text>
+</g>
+<!-- big -->
+<g id="node2" class="node">
+<title>big</title>
+<polygon fill="#fdd9a6" stroke="transparent" points="199,-4 199,-428 307,-428 307,-4 199,-4"></polygon>
+<polygon fill="none" stroke="black" points="199,-372 199,-428 307,-428 307,-372 199,-372"></polygon>
+<polygon fill="none" stroke="black" points="199,-316 199,-372 307,-372 307,-316 199,-316"></polygon>
+<polygon fill="none" stroke="black" points="199,-260 199,-316 307,-316 307,-260 199,-260"></polygon>
+<polygon fill="none" stroke="black" points="199,-204 199,-260 307,-260 307,-204 199,-204"></polygon>
+<polygon fill="none" stroke="black" points="199,-148 199,-204 307,-204 307,-148 199,-148"></polygon>
+<polygon fill="none" stroke="black" points="199,-92 199,-148 307,-148 307,-92 199,-92"></polygon>
+<polygon fill="none" stroke="black" points="199,-36 199,-92 307,-92 307,-36 199,-36"></polygon>
+<polygon fill="white" stroke="transparent" points="199,-4 199,-36 307,-36 307,-4 199,-4"></polygon>
+<text text-anchor="start" x="200.96" y="-12.4" font-family="Helvetica,sans-Serif" font-size="24.00">big pages</text>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<p>Answer: with 64 KB pages the offset is 16 bits, leaving 16 bits of VPN, so 2^16 = 65,536 entries (16x fewer).</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="another-solution-idea" class="slide level2">
+<h2>Another solution idea</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="box">
+<ul>
+<li><strong>Insight:</strong> processes usually use only a small part of their address space</li>
+<li>Most of a process’s page table is unused</li>
+<li><strong>Break the page table into page-sized chunks</strong>; use only some of these chunks</li>
+</ul>
+</div>
+</div><div class="column" style="width:45%;">
+<div style="font-size:0.72em">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;">VPN</th>
+<th style="text-align: center;">page table</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0000</td>
+<td style="text-align: center;">0001110</td>
+<td style="text-align: left;">⎫</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0001</td>
+<td style="text-align: center;">0001101</td>
+<td style="text-align: left;">⎬ a page-sized chunk</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">0010</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: left;">⎪</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">0011</td>
+<td style="text-align: center;">1100100</td>
+<td style="text-align: left;">⎭</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><em>unused</em></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1100</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1101</td>
+<td style="text-align: center;">-</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1110</td>
+<td style="text-align: center;">1011000</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1111</td>
+<td style="text-align: center;">0001111</td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div></div>
+</section>
+<section id="page-directory" class="slide level2">
+<h2>Page directory</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="box">
+<p>The <strong>page directory</strong> shows, for each group of pages, either:</p>
+<ul>
+<li>a pointer to a page table “chunk”, or</li>
+<li>“not valid”</li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<p><strong>page directory</strong></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;">index</th>
+<th style="text-align: center;">valid?</th>
+<th style="text-align: center;">PFN of a “chunk” of the page table</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">00</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">11001001</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">01</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">-</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">11001100</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<div class="payoff">
+<p>Good news: we only store the part of the page table we need.<br> Bad news: page translation is more complicated.</p>
+</div>
+</section>
+<section id="vpn-now-has-2-parts" class="slide level2">
+<h2>VPN now has 2 parts</h2>
+<div class="cell" data-fig-height="1.9" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="182" viewbox="0.00 0.00 442.00 158.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 154)">
+<title>G</title>
+<!-- addr -->
+<g id="node1" class="node">
+<title>addr</title>
+<text text-anchor="start" x="150.38" y="-120.2" font-family="Helvetica,sans-Serif" font-size="22.00">VPN</text>
+<text text-anchor="start" x="355.1" y="-120.2" font-family="Helvetica,sans-Serif" font-size="22.00">offset</text>
+<polygon fill="#d9dfea" stroke="transparent" points="8,-68 8,-108 83,-108 83,-68 8,-68"></polygon>
+<polygon fill="none" stroke="black" points="8,-68 8,-108 83,-108 83,-68 8,-68"></polygon>
+<text text-anchor="start" x="39.38" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="#d9dfea" stroke="transparent" points="83,-68 83,-108 159,-108 159,-68 83,-68"></polygon>
+<polygon fill="none" stroke="black" points="83,-68 83,-108 159,-108 159,-68 83,-68"></polygon>
+<text text-anchor="start" x="114.88" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="#d9dfea" stroke="transparent" points="159,-68 159,-108 248,-108 248,-68 159,-68"></polygon>
+<polygon fill="none" stroke="black" points="159,-68 159,-108 248,-108 248,-68 159,-68"></polygon>
+<text text-anchor="start" x="197.38" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="#d9dfea" stroke="transparent" points="248,-68 248,-108 338,-108 338,-68 248,-68"></polygon>
+<polygon fill="none" stroke="black" points="248,-68 248,-108 338,-108 338,-68 248,-68"></polygon>
+<text text-anchor="start" x="286.88" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="#fdd9a6" stroke="transparent" points="338,-68 338,-108 382,-108 382,-68 338,-68"></polygon>
+<polygon fill="none" stroke="black" points="338,-68 338,-108 382,-108 382,-68 338,-68"></polygon>
+<text text-anchor="start" x="353.88" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="#fdd9a6" stroke="transparent" points="382,-68 382,-108 426,-108 426,-68 382,-68"></polygon>
+<polygon fill="none" stroke="black" points="382,-68 382,-108 426,-108 426,-68 382,-68"></polygon>
+<text text-anchor="start" x="397.88" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<text text-anchor="start" x="36.41" y="-42.2" font-family="Helvetica,sans-Serif" font-size="22.00">index into</text>
+<text text-anchor="start" x="13.79" y="-15.8" font-family="Helvetica,sans-Serif" font-size="22.00">page directory</text>
+<text text-anchor="start" x="201.41" y="-42.2" font-family="Helvetica,sans-Serif" font-size="22.00">index into</text>
+<text text-anchor="start" x="164.71" y="-15.8" font-family="Helvetica,sans-Serif" font-size="22.00">page table chunk</text>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<div class="cell" data-fig-height="3" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="288" viewbox="0.00 0.00 865.76 216.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 212)">
+<title>G</title>
+<!-- dir -->
+<g id="node1" class="node">
+<title>dir</title>
+<polygon fill="#d9d9d9" stroke="transparent" points="44.5,-164 44.5,-204 197.5,-204 197.5,-164 44.5,-164"></polygon>
+<polygon fill="none" stroke="black" points="44.5,-164 44.5,-204 197.5,-204 197.5,-164 44.5,-164"></polygon>
+<text text-anchor="start" x="51.29" y="-177.2" font-family="Helvetica,sans-Serif" font-size="22.00">page directory</text>
+<text text-anchor="start" x="14.26" y="-137.4" font-family="Helvetica,sans-Serif" font-size="22.00">00</text>
+<polygon fill="none" stroke="black" points="44.5,-124 44.5,-164 73.5,-164 73.5,-124 44.5,-124"></polygon>
+<text text-anchor="start" x="52.88" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="none" stroke="black" points="73.5,-124 73.5,-164 197.5,-164 197.5,-124 73.5,-124"></polygon>
+<text text-anchor="start" x="86.56" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">11001001</text>
+<text text-anchor="start" x="14.26" y="-97.4" font-family="Helvetica,sans-Serif" font-size="22.00">01</text>
+<polygon fill="none" stroke="black" points="44.5,-84 44.5,-124 73.5,-124 73.5,-84 44.5,-84"></polygon>
+<text text-anchor="start" x="52.88" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="none" stroke="black" points="73.5,-84 73.5,-124 197.5,-124 197.5,-84 73.5,-84"></polygon>
+<text text-anchor="start" x="131.84" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="14.26" y="-57.4" font-family="Helvetica,sans-Serif" font-size="22.00">10</text>
+<polygon fill="none" stroke="black" points="44.5,-44 44.5,-84 73.5,-84 73.5,-44 44.5,-44"></polygon>
+<text text-anchor="start" x="52.88" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="none" stroke="black" points="73.5,-44 73.5,-84 197.5,-84 197.5,-44 73.5,-44"></polygon>
+<text text-anchor="start" x="131.84" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="14.26" y="-17.4" font-family="Helvetica,sans-Serif" font-size="22.00">11</text>
+<polygon fill="none" stroke="black" points="44.5,-4 44.5,-44 73.5,-44 73.5,-4 44.5,-4"></polygon>
+<text text-anchor="start" x="52.88" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="none" stroke="black" points="73.5,-4 73.5,-44 197.5,-44 197.5,-4 73.5,-4"></polygon>
+<text text-anchor="start" x="86.56" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">11001100</text>
+</g>
+<!-- lbl -->
+<g id="node2" class="node">
+<title>lbl</title>
+<text text-anchor="middle" x="300.38" y="-110.6" font-family="Helvetica,sans-Serif" font-size="22.00">page table</text>
+<text text-anchor="middle" x="300.38" y="-84.2" font-family="Helvetica,sans-Serif" font-size="22.00">chunks:</text>
+</g>
+<!-- dir&#45;&gt;lbl -->
+<!-- c1 -->
+<g id="node3" class="node">
+<title>c1</title>
+<polygon fill="#c5e0b4" stroke="transparent" points="440.26,-164 440.26,-204 601.26,-204 601.26,-164 440.26,-164"></polygon>
+<polygon fill="none" stroke="black" points="440.26,-164 440.26,-204 601.26,-204 601.26,-164 440.26,-164"></polygon>
+<text text-anchor="start" x="446.76" y="-177.2" font-family="Helvetica,sans-Serif" font-size="22.00">PFN 11001001</text>
+<text text-anchor="start" x="410.02" y="-137.4" font-family="Helvetica,sans-Serif" font-size="22.00">00</text>
+<polygon fill="none" stroke="black" points="440.26,-124 440.26,-164 601.26,-164 601.26,-124 440.26,-124"></polygon>
+<text text-anchor="start" x="477.94" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">0001110</text>
+<text text-anchor="start" x="410.02" y="-97.4" font-family="Helvetica,sans-Serif" font-size="22.00">01</text>
+<polygon fill="none" stroke="black" points="440.26,-84 440.26,-124 601.26,-124 601.26,-84 440.26,-84"></polygon>
+<text text-anchor="start" x="477.94" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">0001101</text>
+<text text-anchor="start" x="410.02" y="-57.4" font-family="Helvetica,sans-Serif" font-size="22.00">10</text>
+<polygon fill="none" stroke="black" points="440.26,-44 440.26,-84 601.26,-84 601.26,-44 440.26,-44"></polygon>
+<text text-anchor="start" x="517.1" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="410.02" y="-17.4" font-family="Helvetica,sans-Serif" font-size="22.00">11</text>
+<polygon fill="none" stroke="black" points="440.26,-4 440.26,-44 601.26,-44 601.26,-4 440.26,-4"></polygon>
+<text text-anchor="start" x="477.94" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1100100</text>
+</g>
+<!-- lbl&#45;&gt;c1 -->
+<!-- c2 -->
+<g id="node4" class="node">
+<title>c2</title>
+<polygon fill="#c5e0b4" stroke="transparent" points="689.26,-164 689.26,-204 850.26,-204 850.26,-164 689.26,-164"></polygon>
+<polygon fill="none" stroke="black" points="689.26,-164 689.26,-204 850.26,-204 850.26,-164 689.26,-164"></polygon>
+<text text-anchor="start" x="695.76" y="-177.2" font-family="Helvetica,sans-Serif" font-size="22.00">PFN 11001100</text>
+<text text-anchor="start" x="659.02" y="-137.4" font-family="Helvetica,sans-Serif" font-size="22.00">00</text>
+<polygon fill="none" stroke="black" points="689.26,-124 689.26,-164 850.26,-164 850.26,-124 689.26,-124"></polygon>
+<text text-anchor="start" x="766.1" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="659.02" y="-97.4" font-family="Helvetica,sans-Serif" font-size="22.00">01</text>
+<polygon fill="none" stroke="black" points="689.26,-84 689.26,-124 850.26,-124 850.26,-84 689.26,-84"></polygon>
+<text text-anchor="start" x="766.1" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="659.02" y="-57.4" font-family="Helvetica,sans-Serif" font-size="22.00">10</text>
+<polygon fill="none" stroke="black" points="689.26,-44 689.26,-84 850.26,-84 850.26,-44 689.26,-44"></polygon>
+<text text-anchor="start" x="726.94" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">1011000</text>
+<text text-anchor="start" x="659.02" y="-17.4" font-family="Helvetica,sans-Serif" font-size="22.00">11</text>
+<polygon fill="none" stroke="black" points="689.26,-4 689.26,-44 850.26,-44 850.26,-4 689.26,-4"></polygon>
+<text text-anchor="start" x="726.94" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">0001111</text>
+</g>
+<!-- c1&#45;&gt;c2 -->
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="address-translation" class="slide level2">
+<h2>Address translation</h2>
+<div class="cell" data-fig-height="1.5" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="144" viewbox="0.00 0.00 377.00 158.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 154)">
+<title>G</title>
+<!-- addr -->
+<g id="node1" class="node">
+<title>addr</title>
+<text text-anchor="start" x="118.38" y="-120.2" font-family="Helvetica,sans-Serif" font-size="22.00">VPN</text>
+<text text-anchor="start" x="290.6" y="-120.2" font-family="Helvetica,sans-Serif" font-size="22.00">offset</text>
+<polygon fill="#d9dfea" stroke="transparent" points="8.5,-68 8.5,-108 83.5,-108 83.5,-68 8.5,-68"></polygon>
+<polygon fill="none" stroke="black" points="8.5,-68 8.5,-108 83.5,-108 83.5,-68 8.5,-68"></polygon>
+<text text-anchor="start" x="39.88" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="#d9dfea" stroke="transparent" points="83.5,-68 83.5,-108 159.5,-108 159.5,-68 83.5,-68"></polygon>
+<polygon fill="none" stroke="black" points="83.5,-68 83.5,-108 159.5,-108 159.5,-68 83.5,-68"></polygon>
+<text text-anchor="start" x="115.38" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="#d9dfea" stroke="transparent" points="159.5,-68 159.5,-108 216.5,-108 216.5,-68 159.5,-68"></polygon>
+<polygon fill="none" stroke="black" points="159.5,-68 159.5,-108 216.5,-108 216.5,-68 159.5,-68"></polygon>
+<text text-anchor="start" x="181.88" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="#d9dfea" stroke="transparent" points="216.5,-68 216.5,-108 273.5,-108 273.5,-68 216.5,-68"></polygon>
+<polygon fill="none" stroke="black" points="216.5,-68 216.5,-108 273.5,-108 273.5,-68 216.5,-68"></polygon>
+<text text-anchor="start" x="238.88" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="#fdd9a6" stroke="transparent" points="273.5,-68 273.5,-108 317.5,-108 317.5,-68 273.5,-68"></polygon>
+<polygon fill="none" stroke="black" points="273.5,-68 273.5,-108 317.5,-108 317.5,-68 273.5,-68"></polygon>
+<text text-anchor="start" x="289.38" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="#fdd9a6" stroke="transparent" points="317.5,-68 317.5,-108 361.5,-108 361.5,-68 317.5,-68"></polygon>
+<polygon fill="none" stroke="black" points="317.5,-68 317.5,-108 361.5,-108 361.5,-68 317.5,-68"></polygon>
+<text text-anchor="start" x="333.38" y="-81.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<text text-anchor="start" x="14.29" y="-42.2" font-family="Helvetica,sans-Serif" font-size="22.00">page directory</text>
+<text text-anchor="start" x="57.7" y="-15.8" font-family="Helvetica,sans-Serif" font-size="22.00">index</text>
+<text text-anchor="start" x="165.12" y="-42.2" font-family="Helvetica,sans-Serif" font-size="22.00">page table</text>
+<text text-anchor="start" x="190.2" y="-15.8" font-family="Helvetica,sans-Serif" font-size="22.00">index</text>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<div class="cell" data-fig-height="2.5" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="240" viewbox="0.00 0.00 865.76 216.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 212)">
+<title>G</title>
+<!-- dir -->
+<g id="node1" class="node">
+<title>dir</title>
+<polygon fill="#d9d9d9" stroke="transparent" points="44.5,-164 44.5,-204 197.5,-204 197.5,-164 44.5,-164"></polygon>
+<polygon fill="none" stroke="black" points="44.5,-164 44.5,-204 197.5,-204 197.5,-164 44.5,-164"></polygon>
+<text text-anchor="start" x="51.29" y="-177.2" font-family="Helvetica,sans-Serif" font-size="22.00">page directory</text>
+<text text-anchor="start" x="14.26" y="-137.4" font-family="Helvetica,sans-Serif" font-size="22.00">00</text>
+<polygon fill="none" stroke="black" points="44.5,-124 44.5,-164 73.5,-164 73.5,-124 44.5,-124"></polygon>
+<text text-anchor="start" x="52.88" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="none" stroke="black" points="73.5,-124 73.5,-164 197.5,-164 197.5,-124 73.5,-124"></polygon>
+<text text-anchor="start" x="86.56" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">11001001</text>
+<text text-anchor="start" x="14.26" y="-97.4" font-family="Helvetica,sans-Serif" font-size="22.00">01</text>
+<polygon fill="none" stroke="black" points="44.5,-84 44.5,-124 73.5,-124 73.5,-84 44.5,-84"></polygon>
+<text text-anchor="start" x="52.88" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="none" stroke="black" points="73.5,-84 73.5,-124 197.5,-124 197.5,-84 73.5,-84"></polygon>
+<text text-anchor="start" x="131.84" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="14.26" y="-57.4" font-family="Helvetica,sans-Serif" font-size="22.00">10</text>
+<polygon fill="none" stroke="black" points="44.5,-44 44.5,-84 73.5,-84 73.5,-44 44.5,-44"></polygon>
+<text text-anchor="start" x="52.88" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="none" stroke="black" points="73.5,-44 73.5,-84 197.5,-84 197.5,-44 73.5,-44"></polygon>
+<text text-anchor="start" x="131.84" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="14.26" y="-17.4" font-family="Helvetica,sans-Serif" font-size="22.00">11</text>
+<polygon fill="none" stroke="black" points="44.5,-4 44.5,-44 73.5,-44 73.5,-4 44.5,-4"></polygon>
+<text text-anchor="start" x="52.88" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="none" stroke="black" points="73.5,-4 73.5,-44 197.5,-44 197.5,-4 73.5,-4"></polygon>
+<text text-anchor="start" x="86.56" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">11001100</text>
+</g>
+<!-- lbl -->
+<g id="node2" class="node">
+<title>lbl</title>
+<text text-anchor="middle" x="300.38" y="-110.6" font-family="Helvetica,sans-Serif" font-size="22.00">page table</text>
+<text text-anchor="middle" x="300.38" y="-84.2" font-family="Helvetica,sans-Serif" font-size="22.00">chunks:</text>
+</g>
+<!-- dir&#45;&gt;lbl -->
+<!-- c1 -->
+<g id="node3" class="node">
+<title>c1</title>
+<polygon fill="#c5e0b4" stroke="transparent" points="440.26,-164 440.26,-204 601.26,-204 601.26,-164 440.26,-164"></polygon>
+<polygon fill="none" stroke="black" points="440.26,-164 440.26,-204 601.26,-204 601.26,-164 440.26,-164"></polygon>
+<text text-anchor="start" x="446.76" y="-177.2" font-family="Helvetica,sans-Serif" font-size="22.00">PFN 11001001</text>
+<text text-anchor="start" x="410.02" y="-137.4" font-family="Helvetica,sans-Serif" font-size="22.00">00</text>
+<polygon fill="none" stroke="black" points="440.26,-124 440.26,-164 601.26,-164 601.26,-124 440.26,-124"></polygon>
+<text text-anchor="start" x="477.94" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">0001110</text>
+<text text-anchor="start" x="410.02" y="-97.4" font-family="Helvetica,sans-Serif" font-size="22.00">01</text>
+<polygon fill="none" stroke="black" points="440.26,-84 440.26,-124 601.26,-124 601.26,-84 440.26,-84"></polygon>
+<text text-anchor="start" x="477.94" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">0001101</text>
+<text text-anchor="start" x="410.02" y="-57.4" font-family="Helvetica,sans-Serif" font-size="22.00">10</text>
+<polygon fill="none" stroke="black" points="440.26,-44 440.26,-84 601.26,-84 601.26,-44 440.26,-44"></polygon>
+<text text-anchor="start" x="517.1" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="410.02" y="-17.4" font-family="Helvetica,sans-Serif" font-size="22.00">11</text>
+<polygon fill="none" stroke="black" points="440.26,-4 440.26,-44 601.26,-44 601.26,-4 440.26,-4"></polygon>
+<text text-anchor="start" x="477.94" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1100100</text>
+</g>
+<!-- lbl&#45;&gt;c1 -->
+<!-- c2 -->
+<g id="node4" class="node">
+<title>c2</title>
+<polygon fill="#c5e0b4" stroke="transparent" points="689.26,-164 689.26,-204 850.26,-204 850.26,-164 689.26,-164"></polygon>
+<polygon fill="none" stroke="black" points="689.26,-164 689.26,-204 850.26,-204 850.26,-164 689.26,-164"></polygon>
+<text text-anchor="start" x="695.76" y="-177.2" font-family="Helvetica,sans-Serif" font-size="22.00">PFN 11001100</text>
+<text text-anchor="start" x="659.02" y="-137.4" font-family="Helvetica,sans-Serif" font-size="22.00">00</text>
+<polygon fill="none" stroke="black" points="689.26,-124 689.26,-164 850.26,-164 850.26,-124 689.26,-124"></polygon>
+<text text-anchor="start" x="766.1" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="659.02" y="-97.4" font-family="Helvetica,sans-Serif" font-size="22.00">01</text>
+<polygon fill="none" stroke="black" points="689.26,-84 689.26,-124 850.26,-124 850.26,-84 689.26,-84"></polygon>
+<text text-anchor="start" x="766.1" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="659.02" y="-57.4" font-family="Helvetica,sans-Serif" font-size="22.00">10</text>
+<polygon fill="none" stroke="black" points="689.26,-44 689.26,-84 850.26,-84 850.26,-44 689.26,-44"></polygon>
+<text text-anchor="start" x="726.94" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">1011000</text>
+<text text-anchor="start" x="659.02" y="-17.4" font-family="Helvetica,sans-Serif" font-size="22.00">11</text>
+<polygon fill="none" stroke="black" points="689.26,-4 689.26,-44 850.26,-44 850.26,-4 689.26,-4"></polygon>
+<text text-anchor="start" x="726.94" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">0001111</text>
+</g>
+<!-- c1&#45;&gt;c2 -->
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<div class="boxgrid" cols="3" style="font-size:0.8em;--boxgrid-cols:3;">
+<div class="box" data-header="1. Where is the page directory?">
+<div class="box-header">
+<p>1. Where is the page directory?</p>
+</div>
+<p>Get the page directory base address from a register.</p>
+</div>
+<div class="box" data-header="2. Which page table chunk?">
+<div class="box-header">
+<p>2. Which page table chunk?</p>
+</div>
+<p>Add the page directory index to get the page directory entry; get the PFN of the page table chunk.</p>
+</div>
+<div class="box" data-header="3. Which page?">
+<div class="box-header">
+<p>3. Which page?</p>
+</div>
+<p>If valid, add the page table index to the PFN of the page table chunk; get the PFN of the virtual page.</p>
+</div>
+</div>
+</section>
+<section id="exercise" class="slide level2">
+<h2>Exercise</h2>
+<div class="columns">
+<div class="column" style="width:35%;">
+<div class="exercise">
+<p>For each virtual address below, what is the physical address?</p>
+</div>
+<p><br></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;">VPN</th>
+<th style="text-align: center;">offset</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><code>0110</code></td>
+<td style="text-align: center;"><code>01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><code>1100</code></td>
+<td style="text-align: center;"><code>01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><code>0000</code></td>
+<td style="text-align: center;"><code>11</code></td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:65%;">
+<div class="cell" data-fig-height="3" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="288" viewbox="0.00 0.00 865.76 216.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 212)">
+<title>G</title>
+<!-- dir -->
+<g id="node1" class="node">
+<title>dir</title>
+<polygon fill="#d9d9d9" stroke="transparent" points="44.5,-164 44.5,-204 197.5,-204 197.5,-164 44.5,-164"></polygon>
+<polygon fill="none" stroke="black" points="44.5,-164 44.5,-204 197.5,-204 197.5,-164 44.5,-164"></polygon>
+<text text-anchor="start" x="51.29" y="-177.2" font-family="Helvetica,sans-Serif" font-size="22.00">page directory</text>
+<text text-anchor="start" x="14.26" y="-137.4" font-family="Helvetica,sans-Serif" font-size="22.00">00</text>
+<polygon fill="none" stroke="black" points="44.5,-124 44.5,-164 73.5,-164 73.5,-124 44.5,-124"></polygon>
+<text text-anchor="start" x="52.88" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="none" stroke="black" points="73.5,-124 73.5,-164 197.5,-164 197.5,-124 73.5,-124"></polygon>
+<text text-anchor="start" x="86.56" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">11001001</text>
+<text text-anchor="start" x="14.26" y="-97.4" font-family="Helvetica,sans-Serif" font-size="22.00">01</text>
+<polygon fill="none" stroke="black" points="44.5,-84 44.5,-124 73.5,-124 73.5,-84 44.5,-84"></polygon>
+<text text-anchor="start" x="52.88" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="none" stroke="black" points="73.5,-84 73.5,-124 197.5,-124 197.5,-84 73.5,-84"></polygon>
+<text text-anchor="start" x="131.84" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="14.26" y="-57.4" font-family="Helvetica,sans-Serif" font-size="22.00">10</text>
+<polygon fill="none" stroke="black" points="44.5,-44 44.5,-84 73.5,-84 73.5,-44 44.5,-44"></polygon>
+<text text-anchor="start" x="52.88" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="none" stroke="black" points="73.5,-44 73.5,-84 197.5,-84 197.5,-44 73.5,-44"></polygon>
+<text text-anchor="start" x="131.84" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="14.26" y="-17.4" font-family="Helvetica,sans-Serif" font-size="22.00">11</text>
+<polygon fill="none" stroke="black" points="44.5,-4 44.5,-44 73.5,-44 73.5,-4 44.5,-4"></polygon>
+<text text-anchor="start" x="52.88" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="none" stroke="black" points="73.5,-4 73.5,-44 197.5,-44 197.5,-4 73.5,-4"></polygon>
+<text text-anchor="start" x="86.56" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">11001100</text>
+</g>
+<!-- lbl -->
+<g id="node2" class="node">
+<title>lbl</title>
+<text text-anchor="middle" x="300.38" y="-110.6" font-family="Helvetica,sans-Serif" font-size="22.00">page table</text>
+<text text-anchor="middle" x="300.38" y="-84.2" font-family="Helvetica,sans-Serif" font-size="22.00">chunks:</text>
+</g>
+<!-- dir&#45;&gt;lbl -->
+<!-- c1 -->
+<g id="node3" class="node">
+<title>c1</title>
+<polygon fill="#c5e0b4" stroke="transparent" points="440.26,-164 440.26,-204 601.26,-204 601.26,-164 440.26,-164"></polygon>
+<polygon fill="none" stroke="black" points="440.26,-164 440.26,-204 601.26,-204 601.26,-164 440.26,-164"></polygon>
+<text text-anchor="start" x="446.76" y="-177.2" font-family="Helvetica,sans-Serif" font-size="22.00">PFN 11001001</text>
+<text text-anchor="start" x="410.02" y="-137.4" font-family="Helvetica,sans-Serif" font-size="22.00">00</text>
+<polygon fill="none" stroke="black" points="440.26,-124 440.26,-164 601.26,-164 601.26,-124 440.26,-124"></polygon>
+<text text-anchor="start" x="477.94" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">0001110</text>
+<text text-anchor="start" x="410.02" y="-97.4" font-family="Helvetica,sans-Serif" font-size="22.00">01</text>
+<polygon fill="none" stroke="black" points="440.26,-84 440.26,-124 601.26,-124 601.26,-84 440.26,-84"></polygon>
+<text text-anchor="start" x="477.94" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">0001101</text>
+<text text-anchor="start" x="410.02" y="-57.4" font-family="Helvetica,sans-Serif" font-size="22.00">10</text>
+<polygon fill="none" stroke="black" points="440.26,-44 440.26,-84 601.26,-84 601.26,-44 440.26,-44"></polygon>
+<text text-anchor="start" x="517.1" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="410.02" y="-17.4" font-family="Helvetica,sans-Serif" font-size="22.00">11</text>
+<polygon fill="none" stroke="black" points="440.26,-4 440.26,-44 601.26,-44 601.26,-4 440.26,-4"></polygon>
+<text text-anchor="start" x="477.94" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1100100</text>
+</g>
+<!-- lbl&#45;&gt;c1 -->
+<!-- c2 -->
+<g id="node4" class="node">
+<title>c2</title>
+<polygon fill="#c5e0b4" stroke="transparent" points="689.26,-164 689.26,-204 850.26,-204 850.26,-164 689.26,-164"></polygon>
+<polygon fill="none" stroke="black" points="689.26,-164 689.26,-204 850.26,-204 850.26,-164 689.26,-164"></polygon>
+<text text-anchor="start" x="695.76" y="-177.2" font-family="Helvetica,sans-Serif" font-size="22.00">PFN 11001100</text>
+<text text-anchor="start" x="659.02" y="-137.4" font-family="Helvetica,sans-Serif" font-size="22.00">00</text>
+<polygon fill="none" stroke="black" points="689.26,-124 689.26,-164 850.26,-164 850.26,-124 689.26,-124"></polygon>
+<text text-anchor="start" x="766.1" y="-137.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="659.02" y="-97.4" font-family="Helvetica,sans-Serif" font-size="22.00">01</text>
+<polygon fill="none" stroke="black" points="689.26,-84 689.26,-124 850.26,-124 850.26,-84 689.26,-84"></polygon>
+<text text-anchor="start" x="766.1" y="-97.2" font-family="Helvetica,sans-Serif" font-size="22.00">-</text>
+<text text-anchor="start" x="659.02" y="-57.4" font-family="Helvetica,sans-Serif" font-size="22.00">10</text>
+<polygon fill="none" stroke="black" points="689.26,-44 689.26,-84 850.26,-84 850.26,-44 689.26,-44"></polygon>
+<text text-anchor="start" x="726.94" y="-57.2" font-family="Helvetica,sans-Serif" font-size="22.00">1011000</text>
+<text text-anchor="start" x="659.02" y="-17.4" font-family="Helvetica,sans-Serif" font-size="22.00">11</text>
+<polygon fill="none" stroke="black" points="689.26,-4 689.26,-44 850.26,-44 850.26,-4 689.26,-4"></polygon>
+<text text-anchor="start" x="726.94" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">0001111</text>
+</g>
+<!-- c1&#45;&gt;c2 -->
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes">
+<p>Answers: 011001 – directory entry 01 is not valid, so this is a fault. 110001 – directory entry 11 points to chunk 11001100; entry 00 there is not valid, so this is a fault. 000011 – directory entry 00 points to chunk 11001001; entry 00 there is PFN 0001110, so the physical address is 0001110 11.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="how-much-space-is-saved" class="slide level2">
+<h2>How much space is saved?</h2>
+<div class="cell" data-fig-height="6.3" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="605" viewbox="0.00 0.00 934.00 390.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 386)">
+<title>G</title>
+<!-- before -->
+<g id="node1" class="node">
+<title>before</title>
+<polygon fill="#d9dfea" stroke="transparent" points="8,-262 8,-336 186,-336 186,-262 8,-262"></polygon>
+<text text-anchor="start" x="13.91" y="-306.6" font-family="Helvetica,sans-Serif" font-size="26.00">Before: simple</text>
+<text text-anchor="start" x="36.28" y="-275.4" font-family="Helvetica,sans-Serif" font-size="26.00">page table</text>
+<polygon fill="#92d050" stroke="transparent" points="8,-253 8,-262 186,-262 186,-253 8,-253"></polygon>
+<polygon fill="none" stroke="black" points="8,-253 8,-262 186,-262 186,-253 8,-253"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="8,-244 8,-253 186,-253 186,-244 8,-244"></polygon>
+<polygon fill="none" stroke="black" points="8,-244 8,-253 186,-253 186,-244 8,-244"></polygon>
+<polygon fill="none" stroke="black" points="8,-235 8,-244 186,-244 186,-235 8,-235"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="8,-226 8,-235 186,-235 186,-226 8,-226"></polygon>
+<polygon fill="none" stroke="black" points="8,-226 8,-235 186,-235 186,-226 8,-226"></polygon>
+<polygon fill="none" stroke="black" points="8,-217 8,-226 186,-226 186,-217 8,-217"></polygon>
+<polygon fill="none" stroke="black" points="8,-208 8,-217 186,-217 186,-208 8,-208"></polygon>
+<polygon fill="none" stroke="black" points="8,-199 8,-208 186,-208 186,-199 8,-199"></polygon>
+<polygon fill="none" stroke="black" points="8,-190 8,-199 186,-199 186,-190 8,-190"></polygon>
+<polygon fill="none" stroke="black" points="8,-181 8,-190 186,-190 186,-181 8,-181"></polygon>
+<polygon fill="none" stroke="black" points="8,-172 8,-181 186,-181 186,-172 8,-172"></polygon>
+<polygon fill="none" stroke="black" points="8,-163 8,-172 186,-172 186,-163 8,-163"></polygon>
+<polygon fill="none" stroke="black" points="8,-154 8,-163 186,-163 186,-154 8,-154"></polygon>
+<polygon fill="none" stroke="black" points="8,-145 8,-154 186,-154 186,-145 8,-145"></polygon>
+<polygon fill="none" stroke="black" points="8,-136 8,-145 186,-145 186,-136 8,-136"></polygon>
+<polygon fill="none" stroke="black" points="8,-127 8,-136 186,-136 186,-127 8,-127"></polygon>
+<polygon fill="none" stroke="black" points="8,-118 8,-127 186,-127 186,-118 8,-118"></polygon>
+<polygon fill="none" stroke="black" points="8,-109 8,-118 186,-118 186,-109 8,-109"></polygon>
+<polygon fill="none" stroke="black" points="8,-100 8,-109 186,-109 186,-100 8,-100"></polygon>
+<polygon fill="none" stroke="black" points="8,-91 8,-100 186,-100 186,-91 8,-91"></polygon>
+<polygon fill="none" stroke="black" points="8,-82 8,-91 186,-91 186,-82 8,-82"></polygon>
+<polygon fill="none" stroke="black" points="8,-73 8,-82 186,-82 186,-73 8,-73"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="8,-64 8,-73 186,-73 186,-64 8,-64"></polygon>
+<polygon fill="none" stroke="black" points="8,-64 8,-73 186,-73 186,-64 8,-64"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="8,-55 8,-64 186,-64 186,-55 8,-55"></polygon>
+<polygon fill="none" stroke="black" points="8,-55 8,-64 186,-64 186,-55 8,-55"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="8,-46 8,-55 186,-55 186,-46 8,-46"></polygon>
+<polygon fill="none" stroke="black" points="8,-46 8,-55 186,-55 186,-46 8,-46"></polygon>
+</g>
+<!-- chunks -->
+<g id="node2" class="node">
+<title>chunks</title>
+<polygon fill="#d9dfea" stroke="transparent" points="266.5,-298 266.5,-372 437.5,-372 437.5,-298 266.5,-298"></polygon>
+<text text-anchor="start" x="272.5" y="-342.6" font-family="Helvetica,sans-Serif" font-size="26.00">Look at page-</text>
+<text text-anchor="start" x="276.85" y="-311.4" font-family="Helvetica,sans-Serif" font-size="26.00">sized chunks</text>
+<polygon fill="#92d050" stroke="transparent" points="269.5,-280 269.5,-289 434.5,-289 434.5,-280 269.5,-280"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-280 269.5,-289 434.5,-289 434.5,-280 269.5,-280"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="269.5,-271 269.5,-280 434.5,-280 434.5,-271 269.5,-271"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-271 269.5,-280 434.5,-280 434.5,-271 269.5,-271"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-262 269.5,-271 434.5,-271 434.5,-262 269.5,-262"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="269.5,-253 269.5,-262 434.5,-262 434.5,-253 269.5,-253"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-253 269.5,-262 434.5,-262 434.5,-253 269.5,-253"></polygon>
+<polygon fill="none" stroke="black" points="268.5,-252 268.5,-290 435.5,-290 435.5,-252 268.5,-252"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-232 269.5,-241 434.5,-241 434.5,-232 269.5,-232"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-223 269.5,-232 434.5,-232 434.5,-223 269.5,-223"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-214 269.5,-223 434.5,-223 434.5,-214 269.5,-214"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-205 269.5,-214 434.5,-214 434.5,-205 269.5,-205"></polygon>
+<polygon fill="none" stroke="black" points="268.5,-204 268.5,-242 435.5,-242 435.5,-204 268.5,-204"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-184 269.5,-193 434.5,-193 434.5,-184 269.5,-184"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-175 269.5,-184 434.5,-184 434.5,-175 269.5,-175"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-166 269.5,-175 434.5,-175 434.5,-166 269.5,-166"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-157 269.5,-166 434.5,-166 434.5,-157 269.5,-157"></polygon>
+<polygon fill="none" stroke="black" points="268.5,-156 268.5,-194 435.5,-194 435.5,-156 268.5,-156"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-136 269.5,-145 434.5,-145 434.5,-136 269.5,-136"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-127 269.5,-136 434.5,-136 434.5,-127 269.5,-127"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-118 269.5,-127 434.5,-127 434.5,-118 269.5,-118"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-109 269.5,-118 434.5,-118 434.5,-109 269.5,-109"></polygon>
+<polygon fill="none" stroke="black" points="268.5,-108 268.5,-146 435.5,-146 435.5,-108 268.5,-108"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-88 269.5,-97 434.5,-97 434.5,-88 269.5,-88"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-79 269.5,-88 434.5,-88 434.5,-79 269.5,-79"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-70 269.5,-79 434.5,-79 434.5,-70 269.5,-70"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-61 269.5,-70 434.5,-70 434.5,-61 269.5,-61"></polygon>
+<polygon fill="none" stroke="black" points="268.5,-60 268.5,-98 435.5,-98 435.5,-60 268.5,-60"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-40 269.5,-49 434.5,-49 434.5,-40 269.5,-40"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="269.5,-31 269.5,-40 434.5,-40 434.5,-31 269.5,-31"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-31 269.5,-40 434.5,-40 434.5,-31 269.5,-31"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="269.5,-22 269.5,-31 434.5,-31 434.5,-22 269.5,-22"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-22 269.5,-31 434.5,-31 434.5,-22 269.5,-22"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="269.5,-13 269.5,-22 434.5,-22 434.5,-13 269.5,-13"></polygon>
+<polygon fill="none" stroke="black" points="269.5,-13 269.5,-22 434.5,-22 434.5,-13 269.5,-13"></polygon>
+<polygon fill="none" stroke="black" points="268.5,-12 268.5,-50 435.5,-50 435.5,-12 268.5,-12"></polygon>
+</g>
+<!-- before&#45;&gt;chunks -->
+<!-- dir -->
+<g id="node3" class="node">
+<title>dir</title>
+<polygon fill="#d9dfea" stroke="transparent" points="517.5,-247 517.5,-321 734.5,-321 734.5,-247 517.5,-247"></polygon>
+<text text-anchor="start" x="548.67" y="-291.6" font-family="Helvetica,sans-Serif" font-size="26.00">After: unused</text>
+<text text-anchor="start" x="523.38" y="-260.4" font-family="Helvetica,sans-Serif" font-size="26.00">chunks not stored</text>
+<polygon fill="none" stroke="black" points="517.5,-216 517.5,-247 620.5,-247 620.5,-216 517.5,-216"></polygon>
+<text text-anchor="start" x="563.99" y="-225.8" font-family="Helvetica,sans-Serif" font-size="18.00">1</text>
+<polygon fill="none" stroke="black" points="620.5,-216 620.5,-247 734.5,-247 734.5,-216 620.5,-216"></polygon>
+<polygon fill="none" stroke="black" points="517.5,-185 517.5,-216 620.5,-216 620.5,-185 517.5,-185"></polygon>
+<text text-anchor="start" x="563.99" y="-194.8" font-family="Helvetica,sans-Serif" font-size="18.00">0</text>
+<polygon fill="none" stroke="black" points="620.5,-185 620.5,-216 734.5,-216 734.5,-185 620.5,-185"></polygon>
+<polygon fill="none" stroke="black" points="517.5,-154 517.5,-185 620.5,-185 620.5,-154 517.5,-154"></polygon>
+<text text-anchor="start" x="563.99" y="-163.8" font-family="Helvetica,sans-Serif" font-size="18.00">0</text>
+<polygon fill="none" stroke="black" points="620.5,-154 620.5,-185 734.5,-185 734.5,-154 620.5,-154"></polygon>
+<polygon fill="none" stroke="black" points="517.5,-123 517.5,-154 620.5,-154 620.5,-123 517.5,-123"></polygon>
+<text text-anchor="start" x="563.99" y="-132.8" font-family="Helvetica,sans-Serif" font-size="18.00">0</text>
+<polygon fill="none" stroke="black" points="620.5,-123 620.5,-154 734.5,-154 734.5,-123 620.5,-123"></polygon>
+<polygon fill="none" stroke="black" points="517.5,-92 517.5,-123 620.5,-123 620.5,-92 517.5,-92"></polygon>
+<text text-anchor="start" x="563.99" y="-101.8" font-family="Helvetica,sans-Serif" font-size="18.00">0</text>
+<polygon fill="none" stroke="black" points="620.5,-92 620.5,-123 734.5,-123 734.5,-92 620.5,-92"></polygon>
+<polygon fill="none" stroke="black" points="517.5,-61 517.5,-92 620.5,-92 620.5,-61 517.5,-61"></polygon>
+<text text-anchor="start" x="563.99" y="-70.8" font-family="Helvetica,sans-Serif" font-size="18.00">1</text>
+<polygon fill="none" stroke="black" points="620.5,-61 620.5,-92 734.5,-92 734.5,-61 620.5,-61"></polygon>
+</g>
+<!-- chunks&#45;&gt;dir -->
+<!-- c1 -->
+<g id="node4" class="node">
+<title>c1</title>
+<polygon fill="#92d050" stroke="transparent" points="808,-241 808,-250 918,-250 918,-241 808,-241"></polygon>
+<polygon fill="none" stroke="black" points="808,-241 808,-250 918,-250 918,-241 808,-241"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="808,-232 808,-241 918,-241 918,-232 808,-232"></polygon>
+<polygon fill="none" stroke="black" points="808,-232 808,-241 918,-241 918,-232 808,-232"></polygon>
+<polygon fill="none" stroke="black" points="808,-223 808,-232 918,-232 918,-223 808,-223"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="808,-214 808,-223 918,-223 918,-214 808,-214"></polygon>
+<polygon fill="none" stroke="black" points="808,-214 808,-223 918,-223 918,-214 808,-214"></polygon>
+</g>
+<!-- dir&#45;&gt;c1 -->
+<g id="edge3" class="edge">
+<title>dir:a-&gt;c1</title>
+<path fill="none" stroke="black" stroke-width="1.5" d="M735.5,-232C753.03,-232 771.93,-232 789.64,-232"></path>
+<polygon fill="black" stroke="black" stroke-width="1.5" points="789.91,-235.5 799.91,-232 789.91,-228.5 789.91,-235.5"></polygon>
+</g>
+<!-- c2 -->
+<g id="node5" class="node">
+<title>c2</title>
+<polygon fill="none" stroke="black" points="808,-85 808,-94 918,-94 918,-85 808,-85"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="808,-76 808,-85 918,-85 918,-76 808,-76"></polygon>
+<polygon fill="none" stroke="black" points="808,-76 808,-85 918,-85 918,-76 808,-76"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="808,-67 808,-76 918,-76 918,-67 808,-67"></polygon>
+<polygon fill="none" stroke="black" points="808,-67 808,-76 918,-76 918,-67 808,-67"></polygon>
+<polygon fill="#92d050" stroke="transparent" points="808,-58 808,-67 918,-67 918,-58 808,-58"></polygon>
+<polygon fill="none" stroke="black" points="808,-58 808,-67 918,-67 918,-58 808,-58"></polygon>
+</g>
+<!-- dir&#45;&gt;c2 -->
+<g id="edge4" class="edge">
+<title>dir:b-&gt;c2</title>
+<path fill="none" stroke="black" stroke-width="1.5" d="M735.5,-76C753.03,-76 771.93,-76 789.64,-76"></path>
+<polygon fill="black" stroke="black" stroke-width="1.5" points="789.91,-79.5 799.91,-76 789.91,-72.5 789.91,-79.5"></polygon>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<div class="payoff">
+<p>You save 1 page for every unused chunk, but add a page directory.</p>
+</div>
+</section>
+<section id="address-translation-including-tlb" class="slide level2">
+<h2>Address translation, including TLB</h2>
+<div class="columns">
+<div class="column" style="width:65%;">
+<div class="box">
+<p>Use of the TLB is the same as in the case of simple paging:</p>
+<ol type="1">
+<li>look up the VPN part of the virtual address in the TLB</li>
+<li>if a <strong>TLB hit</strong>:
+<ul>
+<li>form the physical address from the PFN in the TLB entry</li>
+<li>read the value from the physical address</li>
+</ul></li>
+<li>if a <strong>TLB miss</strong>:
+<ul>
+<li>use the multi-level paging scheme to get a PFN value</li>
+<li>stick the VPN, PFN pair in the TLB and retry the instruction</li>
+</ul></li>
+</ol>
+</div>
+</div><div class="column" style="width:35%;">
+<div class="cell" data-fig-height="2" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+<svg width="960" height="192" viewbox="0.00 0.00 288.00 94.00" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none; display: block; margin: auto auto auto auto">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 90)">
+<title>G</title>
+<!-- addr -->
+<g id="node1" class="node">
+<title>addr</title>
+<text text-anchor="start" x="73.38" y="-56.2" font-family="Helvetica,sans-Serif" font-size="22.00">VPN</text>
+<text text-anchor="start" x="201.1" y="-56.2" font-family="Helvetica,sans-Serif" font-size="22.00">offset</text>
+<polygon fill="#d9dfea" stroke="transparent" points="8,-4 8,-44 52,-44 52,-4 8,-4"></polygon>
+<polygon fill="none" stroke="black" points="8,-4 8,-44 52,-44 52,-4 8,-4"></polygon>
+<text text-anchor="start" x="23.88" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="#d9dfea" stroke="transparent" points="52,-4 52,-44 96,-44 96,-4 52,-4"></polygon>
+<polygon fill="none" stroke="black" points="52,-4 52,-44 96,-44 96,-4 52,-4"></polygon>
+<text text-anchor="start" x="67.88" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="#d9dfea" stroke="transparent" points="96,-4 96,-44 140,-44 140,-4 96,-4"></polygon>
+<polygon fill="none" stroke="black" points="96,-4 96,-44 140,-44 140,-4 96,-4"></polygon>
+<text text-anchor="start" x="111.88" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+<polygon fill="#d9dfea" stroke="transparent" points="140,-4 140,-44 184,-44 184,-4 140,-4"></polygon>
+<polygon fill="none" stroke="black" points="140,-4 140,-44 184,-44 184,-4 140,-4"></polygon>
+<text text-anchor="start" x="155.88" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="#fdd9a6" stroke="transparent" points="184,-4 184,-44 228,-44 228,-4 184,-4"></polygon>
+<polygon fill="none" stroke="black" points="184,-4 184,-44 228,-44 228,-4 184,-4"></polygon>
+<text text-anchor="start" x="199.88" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">0</text>
+<polygon fill="#fdd9a6" stroke="transparent" points="228,-4 228,-44 272,-44 272,-4 228,-4"></polygon>
+<polygon fill="none" stroke="black" points="228,-4 228,-44 272,-44 272,-4 228,-4"></polygon>
+<text text-anchor="start" x="243.88" y="-17.2" font-family="Helvetica,sans-Serif" font-size="22.00">1</text>
+</g>
+</g>
+</svg>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p><br></p>
+<div class="box">
+<p>See our text for the details.</p>
+</div>
+</div></div>
+</section>
+<section id="address-translation-summary" class="slide level2">
+<h2>Address translation summary</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="assets/ostep-20-22-multi-level-paging/slide12_img01.png" class="quarto-figure quarto-figure-center" style="height:620px"></p>
+</figure>
+</div>
+<p><span style="font-size:0.6em">Source: Bryant, <em>Computer Systems: A Programmer’s Perspective</em>, page 510</span></p>
+</section>
+<section id="summary" class="slide level2">
+<h2>Summary</h2>
+<ul>
+<li><strong>Problem</strong>: linear page tables are big (~4 MB per process) and mostly unused</li>
+<li><strong>Bigger pages</strong> shrink the table but cause <strong>internal fragmentation</strong></li>
+<li><strong>Multi-level</strong>: split the table into page-sized chunks; a <strong>page directory</strong> points to the chunks in use</li>
+<li><strong>VPN split</strong>: directory index + chunk index; the offset is unchanged</li>
+<li><strong>Trace</strong>: directory entry invalid → fault; chunk entry invalid → fault; else PFN + offset</li>
+<li><strong>Trade-off</strong>: save a page per unused chunk (plus a directory), but translation takes more steps</li>
+</ul>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>CST334 - Introduction to Operating Systems</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="ostep-20-22-multi-level-paging_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': true,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard","boardmarkerWidth":3,"chalkWidth":3},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'fast',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1600,
+
+        height: 900,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 6.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

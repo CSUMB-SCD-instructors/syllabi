@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="Sam Ogden (slides by Glenn Bruns)">
-  <title>Processes</title>
+  <title>Processes and the Process API</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -31,6 +31,72 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+      }
+    pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+    div.sourceCode
+      { color: #24292e;  }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #24292e; } /* Normal */
+    code span.al { color: #ff5555; font-weight: bold; } /* Alert */
+    code span.an { color: #6a737d; } /* Annotation */
+    code span.at { color: #d73a49; } /* Attribute */
+    code span.bn { color: #005cc5; } /* BaseN */
+    code span.bu { color: #d73a49; } /* BuiltIn */
+    code span.cf { color: #d73a49; } /* ControlFlow */
+    code span.ch { color: #032f62; } /* Char */
+    code span.cn { color: #005cc5; } /* Constant */
+    code span.co { color: #6a737d; } /* Comment */
+    code span.cv { color: #6a737d; } /* CommentVar */
+    code span.do { color: #6a737d; } /* Documentation */
+    code span.dt { color: #d73a49; } /* DataType */
+    code span.dv { color: #005cc5; } /* DecVal */
+    code span.er { color: #ff5555; text-decoration: underline; } /* Error */
+    code span.ex { color: #d73a49; font-weight: bold; } /* Extension */
+    code span.fl { color: #005cc5; } /* Float */
+    code span.fu { color: #6f42c1; } /* Function */
+    code span.im { color: #032f62; } /* Import */
+    code span.in { color: #6a737d; } /* Information */
+    code span.kw { color: #d73a49; } /* Keyword */
+    code span.op { color: #24292e; } /* Operator */
+    code span.ot { color: #6f42c1; } /* Other */
+    code span.pp { color: #d73a49; } /* Preprocessor */
+    code span.re { color: #6a737d; } /* RegionMarker */
+    code span.sc { color: #005cc5; } /* SpecialChar */
+    code span.ss { color: #032f62; } /* SpecialString */
+    code span.st { color: #032f62; } /* String */
+    code span.va { color: #e36209; } /* Variable */
+    code span.vs { color: #032f62; } /* VerbatimString */
+    code span.wa { color: #ff5555; } /* Warning */
   </style>
   <link rel="stylesheet" href="ostep-04-processes_files/libs/revealjs/dist/theme/quarto-c408956c76a5cf1a4dc28f529f3d2fca.css">
   <link rel="stylesheet" href="assets/styles.css">
@@ -132,9 +198,9 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-chapter="OSTEP 04" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf" data-last-updated="2026-12-03 11:10" class="quarto-title-block center">
-  <h1 class="title">Processes</h1>
-  <p class="subtitle">Chapter 4</p>
+<section id="title-slide" data-chapter="OSTEP 04-05" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf" data-last-updated="2026-12-17 17:39" class="quarto-title-block center">
+  <h1 class="title">Processes and the Process API</h1>
+  <p class="subtitle">Chapters 4 and 5</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -154,32 +220,10 @@ Sam Ogden (slides by Glenn Bruns)
 <h2>Lecture Objectives</h2>
 <p>After this lecture, you should be able to:</p>
 <ul>
-<li>Define a process, and describe the difference between a program and a process.</li>
-<li>Name 4 process states.</li>
-<li>List the steps the OS uses to initialize a process.</li>
-<li>List a few items contained in a Linux <code>task_struct</code>.</li>
-<li>Use 2 bash commands to list processes.</li>
-</ul>
-</section>
-<section id="key-topics" class="slide level2">
-<h2>Key Topics</h2>
-<ul>
-<li>Processes</li>
-<li>Virtualization</li>
-<li>Context Switch</li>
-<li>Scheduling Policy</li>
-<li>Process State</li>
-</ul>
-</section>
-<section id="key-terms" class="slide level2">
-<h2>Key Terms</h2>
-<ul>
-<li>Machine State</li>
-<li>Program Counter</li>
-<li>Stack Pointer</li>
-<li>Process States</li>
-<li>Proc Struct</li>
-<li>Process Identifier (PID)</li>
+<li>Define a process, and describe the difference between a program and a process</li>
+<li>Name 4 process states, and list the steps the OS uses to create a process</li>
+<li>List a few items in a Linux <code>task_struct</code>, and use <code>ps</code>/<code>top</code> to list processes</li>
+<li>Use <code>fork()</code>, <code>wait()</code>, and <code>exec(...)</code> in C code (each is really a family of functions)</li>
 </ul>
 </section>
 <section id="programs-processes" class="slide level2 section-header">
@@ -231,9 +275,6 @@ Sam Ogden (slides by Glenn Bruns)
 </ul>
 </div></div>
 </section>
-<section id="virtualization" class="slide level2 section-header">
-<h2>Virtualization</h2>
-</section>
 <section id="why-processes" class="slide level2">
 <h2>Why processes?</h2>
 <ul>
@@ -241,9 +282,6 @@ Sam Ogden (slides by Glenn Bruns)
 <li>Allows us to reason about processes more cleanly.</li>
 <li>Allows us to pretend we have one computer per process.</li>
 </ul>
-</section>
-<section id="process-management" class="slide level2 section-header">
-<h2>Process Management</h2>
 </section>
 <section id="os-data-structures-for-process-mgmt." class="slide level2">
 <h2>OS data structures for process mgmt.</h2>
@@ -261,7 +299,7 @@ Sam Ogden (slides by Glenn Bruns)
 </section>
 <section id="os-data-structures-for-process-mgmt.-1" class="slide level2">
 <h2>OS data structures for process mgmt.</h2>
-<p>Context Switching saves all of this to memory</p>
+<p>On a context switch (next lecture), the OS saves the registers into this structure</p>
 <div class="columns">
 <div class="column" style="width:45%;">
 <p><img data-src="assets/ostep-04-processes/ostep-4_5-process_struct.png"></p>
@@ -313,101 +351,18 @@ Sam Ogden (slides by Glenn Bruns)
 <p><img data-src="assets/ostep-04-processes/slide14_img01.png"></p>
 </div></div>
 </section>
-<section id="process-scheduling" class="slide level2 section-header">
-<h2>Process Scheduling</h2>
-</section>
-<section id="two-main-kinds-of-scheduling" class="slide level2">
-<h2>Two main kinds of Scheduling</h2>
-<div class="columns">
-<div class="column">
-<h3 id="batch-scheduling">Batch Scheduling</h3>
-<ul>
-<li><strong>Typical use case</strong>: There is a set of jobs that needs to be completed</li>
-<li><strong>General idea</strong>: We pick a job and run it until it’s completed or preempted</li>
-<li><strong>Goal</strong>: We finish all the jobs as quickly as possible</li>
-</ul>
-</div><div class="column">
-<h3 id="multi-programming">Multi-Programming</h3>
-<ul>
-<li><strong>Typical use case</strong>: One or more users are interacting with processes</li>
-<li><strong>General idea</strong>: We run each job for a short period of time.
-<ul>
-<li>It is still one at a time, but if we do it fast enough we can pretend they’re running at the same time!</li>
-</ul></li>
-<li><strong>Goal</strong>: We are highly responsive</li>
-</ul>
-</div></div>
-</section>
-<section id="how-to-pause-and-resume-programs" class="slide level2">
-<h2>How to pause and resume programs?</h2>
-<ul>
-<li>Conceptually, to pause:
-<ul>
-<li>stop process and record its execution state</li>
-</ul></li>
-<li>To resume:
-<ul>
-<li>restore the process execution state, and restart</li>
-</ul></li>
-<li>We’ll get into the details later</li>
-</ul>
-</section>
-<section id="mechanism-and-policy" class="slide level2">
-<h2>Mechanism and Policy</h2>
-<ul>
-<li>The OS has a <strong>mechanism</strong> to allow it to stop and start processes. (“<em>How?</em>”)</li>
-<li>The OS defines a <strong>policy</strong> about how to use the mechanism to achieve goals. (“<em>Why?</em>”)
-<ul>
-<li>how long should a process be allowed to run?</li>
-<li>which processes should get higher priority?</li>
-<li>how to ensure every process eventually gets a chance to run?</li>
-</ul></li>
-</ul>
-<div class="payoff">
-<p>Mechanism vs.&nbsp;policy is a recurring theme in OS design.</p>
-</div>
-</section>
-<section id="listing-processes-with-bash" class="slide level2">
-<h2>Listing processes with bash</h2>
-<ul>
-<li>With no options, <code>ps</code> shows the current user’s processes in the current terminal</li>
-<li>With <code>-e</code> (all processes) and <code>-f</code> (full output), it shows everything</li>
-</ul>
-<div class="small-code">
-<pre class="text"><code>$ ps
-  PID TTY          TIME CMD
- 5568 pts/0    00:00:00 bash
- 5593 pts/0    00:00:00 ps
-
-$ ps -ef
-...
-ziel5122  4872  4868  0 15:16 ?        00:00:00 sshd: ziel5122@notty
-ziel5122  4873  4872  0 15:16 ?        00:00:00 sshd: ziel5122@internal...
-root      5562  4257  0 15:31 ?        00:00:00 sshd: brun1992 [priv]
-root      5564     2  0 15:31 ?        00:00:00 [flush-253:0]
-brun1992  5567  5562  0 15:31 ?        00:00:00 sshd: brun1992@pts/0
-brun1992  5568  5567  0 15:31 pts/0    00:00:00 -bash
-apache    5666 10367  0 Sep06 ?        00:00:01 /usr/sbin/httpd
-apache    5667 10367  0 Sep06 ?        00:00:01 /usr/sbin/httpd
-apache    5668 10367  0 Sep06 ?        00:00:01 /usr/sbin/httpd
-...</code></pre>
-</div>
-</section>
-<section id="ps---details" class="slide level2">
-<h2>ps - details</h2>
+<section id="listing-processes-ps" class="slide level2">
+<h2>Listing processes: <code>ps</code></h2>
+<p><code>ps</code> shows your processes; <code>ps -ef</code> shows every process, with full details</p>
 <div class="small-code">
 <pre class="text"><code>$ ps -ef
 UID        PID  PPID  C STIME TTY          TIME CMD
 ...
 ziel5122  4872  4868  0 15:16 ?        00:00:00 sshd: ziel5122@notty
-ziel5122  4873  4872  0 15:16 ?        00:00:00 sshd: ziel5122@internal...
 root      5562  4257  0 15:31 ?        00:00:00 sshd: brun1992 [priv]
-root      5564     2  0 15:31 ?        00:00:00 [flush-253:0]
 brun1992  5567  5562  0 15:31 ?        00:00:00 sshd: brun1992@pts/0
 brun1992  5568  5567  0 15:31 pts/0    00:00:00 -bash
 apache    5666 10367  0 Sep06 ?        00:00:01 /usr/sbin/httpd
-apache    5667 10367  0 Sep06 ?        00:00:01 /usr/sbin/httpd
-apache    5668 10367  0 Sep06 ?        00:00:01 /usr/sbin/httpd
 ...</code></pre>
 </div>
 <p>Columns, left to right:</p>
@@ -421,7 +376,7 @@ apache    5668 10367  0 Sep06 ?        00:00:01 /usr/sbin/httpd
 </ul>
 </div><div class="column">
 <ul>
-<li><code>STIME</code>: system time at process creation</li>
+<li><code>STIME</code>: process start time</li>
 <li><code>TTY</code>: terminal it was launched from</li>
 <li><code>TIME</code>: cumulative CPU time</li>
 <li><code>CMD</code>: program running in the process</li>
@@ -464,13 +419,252 @@ PID USER      PR  NI  VIRT  RES  SHR S %CPU %MEM    TIME+  COMMAND
 <li>%MEM: process’s currently-used share of available physical memory</li>
 </ul>
 </section>
+<section id="the-process-api-in-c" class="slide level2 section-header">
+<h2>The process API in C</h2>
+</section>
+<section id="process-control-in-c" class="slide level2">
+<h2>Process control in C</h2>
+<ul>
+<li>Sometimes applications want to create or kill processes.</li>
+<li>A running app is a process – so sometimes processes want to create or kill processes.</li>
+<li>For example, the shell will create and kill processes.</li>
+</ul>
+<div class="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="kw">(</span><span class="fu">true</span><span class="kw">)</span> <span class="kw">{</span></span>
+<span id="cb3-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="ex">print</span> <span class="st">"$"</span></span>
+<span id="cb3-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="ex">get</span> command from user</span>
+<span id="cb3-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="ex">start</span> command in new process</span>
+<span id="cb3-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="bu">wait</span> for process to complete</span>
+<span id="cb3-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="creating-new-processes-fork" class="slide level2 section-header">
+<h2>Creating new processes: <code>fork()</code></h2>
+</section>
+<section id="how-do-we-create-a-new-process" class="slide level2">
+<h2>How do we create a new process?</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="assets/ostep-05-c-process-api/slide04_img01.png" class="quarto-figure quarto-figure-center" style="max-height:640px"></p>
+</figure>
+</div>
+<div class="citation box">
+<p><a href="https://man7.org/linux/man-pages/man2/fork.2.html" class="uri">https://man7.org/linux/man-pages/man2/fork.2.html</a></p>
+</div>
+</section>
+<section id="process-creation-with-fork" class="slide level2">
+<h2>Process creation with fork</h2>
+<div class="small-code">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb4-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
+<span id="cb4-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(</span> rc <span class="op">==</span> <span class="dv">0</span> <span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">// If rc == 0, we are the child process</span></span>
+<span id="cb4-5"><a href="" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"I am the child process.  child pid = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> getpid<span class="op">());</span></span>
+<span id="cb4-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>rc <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-7"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">// If rc &gt; 0, we are the parent process and rc is the child's PID</span></span>
+<span id="cb4-8"><a href="" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"I am the parent process.  child pid = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> rc<span class="op">);</span></span>
+<span id="cb4-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb4-10"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="co">// If rc &lt; 0, something went wrong</span></span>
+<span id="cb4-11"><a href="" aria-hidden="true" tabindex="-1"></a>    fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">"Fork failed"</span><span class="op">);</span></span>
+<span id="cb4-12"><a href="" aria-hidden="true" tabindex="-1"></a>    exit<span class="op">(</span><span class="dv">8</span><span class="op">);</span></span>
+<span id="cb4-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb4-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Fork is weird and wonderful!</li>
+<li>It <em>clones</em> the process that called fork()
+<ul>
+<li>The memory space is duplicated!</li>
+</ul></li>
+<li>One process makes the call; two processes see the return!</li>
+</ul>
+</section>
+<section id="a-process-tree" class="slide level2">
+<h2>A process tree</h2>
+<ul>
+<li>Process A created two child processes: B and C</li>
+<li>Process B is a “child process” of A</li>
+<li>Process D is a “child process” of B</li>
+</ul>
+
+<img data-src="assets/ostep-05-c-process-api/slide06_img01.png" class="r-stretch"><div class="citation box">
+<p>Figure from Tanenbaum, Modern Operating Systems</p>
+</div>
+</section>
+<section id="exercise-what-does-this-output" class="slide level2">
+<h2>Exercise: what does this output?</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb5-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="" aria-hidden="true" tabindex="-1"></a>  fork<span class="op">();</span></span>
+<span id="cb5-3"><a href="" aria-hidden="true" tabindex="-1"></a>  printf<span class="op">(</span><span class="st">"hello!</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb5-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ./fork-prob4</span>
+<span id="cb6-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">hello!</span></span>
+<span id="cb6-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> hello!</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="exercise-what-is-wrong-with-this" class="slide level2">
+<h2>Exercise: what is wrong with this?</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb7-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> argv<span class="op">[])</span></span>
+<span id="cb7-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb7-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> pid <span class="op">=</span> getpid<span class="op">();</span></span>
+<span id="cb7-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
+<span id="cb7-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(</span>rc <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="" aria-hidden="true" tabindex="-1"></a>    fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">"fork failed</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb7-7"><a href="" aria-hidden="true" tabindex="-1"></a>    exit<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb7-8"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>rc <span class="op">==</span> pid<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-9"><a href="" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"child (pid:</span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span>getpid<span class="op">());</span></span>
+<span id="cb7-10"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb7-11"><a href="" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"parent (pid:</span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span>getpid<span class="op">());</span></span>
+<span id="cb7-12"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb7-13"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-14"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<p><code>fork</code> returns <code>0</code> in the child and the child’s PID in the parent – so <code>rc == pid</code> is never true!</p>
+</div>
+</section>
+<section id="exercise-what-does-this-output-1" class="slide level2">
+<h2>Exercise: what does this output?</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb8-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="" aria-hidden="true" tabindex="-1"></a>  fork<span class="op">();</span></span>
+<span id="cb8-3"><a href="" aria-hidden="true" tabindex="-1"></a>  fork<span class="op">();</span></span>
+<span id="cb8-4"><a href="" aria-hidden="true" tabindex="-1"></a>  printf<span class="op">(</span><span class="st">"hello!</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb8-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ./fork-prob5</span>
+<span id="cb9-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">hello!</span></span>
+<span id="cb9-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> hello!</span>
+<span id="cb9-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">hello!</span></span>
+<span id="cb9-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">hello!</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="coordinating-between-processes-wait" class="slide level2 section-header">
+<h2>Coordinating between processes: <code>wait()</code></h2>
+</section>
+<section id="wait" class="slide level2">
+<h2>Wait</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb10-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
+<span id="cb10-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(</span> rc <span class="op">==</span> <span class="dv">0</span> <span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-4"><a href="" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"I am the child process</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb10-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span> rc <span class="op">&gt;</span> <span class="dv">0</span> <span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wc <span class="op">=</span> wait<span class="op">(</span>NULL<span class="op">);</span></span>
+<span id="cb10-7"><a href="" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"I am the parent process.</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb10-8"><a href="" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">"wait returned </span><span class="sc">%d</span><span class="st">, the child's PID</span><span class="sc">\n</span><span class="st">"</span><span class="op">,</span> wc<span class="op">);</span></span>
+<span id="cb10-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb10-10"><a href="" aria-hidden="true" tabindex="-1"></a>    fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">"Fork failed.</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb10-11"><a href="" aria-hidden="true" tabindex="-1"></a>    exit<span class="op">(</span><span class="dv">8</span><span class="op">);</span></span>
+<span id="cb10-12"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb10-13"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A <code>wait</code> call <strong>blocks</strong> until one of the children of the calling process has terminated.</p>
+<ul>
+<li>If there are no children it returns immediately</li>
+</ul>
+</section>
+<section id="wait-man-page" class="slide level2">
+<h2>Wait man page</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="assets/ostep-05-c-process-api/slide12_img01.png" class="quarto-figure quarto-figure-center" style="max-height:640px"></p>
+</figure>
+</div>
+<div class="citation box">
+<p><a href="https://man7.org/linux/man-pages/man2/wait.2.html" class="uri">https://man7.org/linux/man-pages/man2/wait.2.html</a></p>
+</div>
+</section>
+<section id="exercise-what-does-this-output-2" class="slide level2">
+<h2>Exercise: what does this output?</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="" aria-hidden="true" tabindex="-1"></a>  printf<span class="op">(</span><span class="st">"pid = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span>getpid<span class="op">());</span></span>
+<span id="cb11-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
+<span id="cb11-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(</span>rc <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-5"><a href="" aria-hidden="true" tabindex="-1"></a>    fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">"fork failed</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb11-6"><a href="" aria-hidden="true" tabindex="-1"></a>    exit<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb11-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb11-8"><a href="" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(</span>NULL<span class="op">);</span></span>
+<span id="cb11-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="op">}</span></span>
+<span id="cb11-10"><a href="" aria-hidden="true" tabindex="-1"></a>  printf<span class="op">(</span><span class="st">"pid = </span><span class="sc">%d\n</span><span class="st">"</span><span class="op">,</span> <span class="op">(</span><span class="dt">int</span><span class="op">)</span>getpid<span class="op">());</span></span>
+<span id="cb11-11"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-12"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="fragment">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">$</span> ./wait-prob1</span>
+<span id="cb12-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">pid</span> = 2</span>
+<span id="cb12-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">pid</span> = 3</span>
+<span id="cb12-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="ex">pid</span> = 2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>(Note that the numbers may be different if you try this code!)</p>
+</div>
+</section>
+<section id="running-other-code-exec" class="slide level2 section-header">
+<h2>Running other code: <code>exec()</code></h2>
+</section>
+<section id="exec" class="slide level2">
+<h2>Exec</h2>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb13-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="" aria-hidden="true" tabindex="-1"></a>  printf<span class="op">(</span><span class="st">"This text will be printed.</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb13-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="" aria-hidden="true" tabindex="-1"></a>  execlp<span class="op">(</span><span class="st">"ls"</span><span class="op">,</span> <span class="st">"ls"</span><span class="op">,</span> <span class="st">"-l"</span><span class="op">,</span> NULL<span class="op">);</span></span>
+<span id="cb13-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="" aria-hidden="true" tabindex="-1"></a>  fprintf<span class="op">(</span>stderr<span class="op">,</span> <span class="st">"exec failed</span><span class="sc">\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb13-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-8"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<p><code>exec</code> call changes the code in a process</p>
+</div></div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<p>We only reach the <code>fprintf</code> if <code>exec</code> fails!</p>
+</div>
+</div>
+</div>
+</section>
+<section id="exec-man-page" class="slide level2">
+<h2>exec man page</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="assets/ostep-05-c-process-api/slide17_img02.png" class="quarto-figure quarto-figure-center" style="max-height:640px"></p>
+</figure>
+</div>
+<div class="citation box">
+<p><a href="https://man7.org/linux/man-pages/man3/exec.3.html" class="uri">https://man7.org/linux/man-pages/man3/exec.3.html</a></p>
+</div>
+</section>
+<section id="mechanism-and-policy" class="slide level2">
+<h2>Mechanism and Policy</h2>
+<ul>
+<li>The OS has a <strong>mechanism</strong> to allow it to stop and start processes. (“<em>How?</em>”)</li>
+<li>The OS defines a <strong>policy</strong> about how to use the mechanism to achieve goals. (“<em>Why?</em>”)
+<ul>
+<li>how long should a process be allowed to run?</li>
+<li>which processes should get higher priority?</li>
+<li>how to ensure every process eventually gets a chance to run?</li>
+</ul></li>
+</ul>
+<div class="payoff">
+<p>Mechanism vs.&nbsp;policy is a recurring theme in OS design.</p>
+</div>
+</section>
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
-<li>A process is a running program.</li>
-<li>A main job of the OS is to manage processes: create them, destroy them, stop them, start them, …</li>
-<li>Multi-programming is when the OS runs multiple programs “at once” on a single processor.</li>
-<li>Mechanism vs Policy.</li>
+<li>A <strong>process</strong> = a running program + its execution state; the OS tracks it in a <strong>process structure</strong> (<code>task_struct</code> in Linux)</li>
+<li><strong>States</strong>: ready ⇄ running; running → blocked (e.g.&nbsp;I/O) → ready; finally terminated</li>
+<li><strong><code>fork()</code></strong> clones the calling process: one call, two returns (<code>0</code> in the child, the child’s PID in the parent)</li>
+<li><strong><code>wait()</code></strong> blocks until a child terminates</li>
+<li><strong><code>exec</code></strong> replaces the code in the current process; <code>execl*</code> takes a set <strong>list</strong> of arguments, <code>execv*</code> a <strong>vector</strong> built on the fly</li>
+<li><strong>The shell loop</strong>: <code>fork</code> a child, child calls <code>exec</code>, parent calls <code>wait</code></li>
 </ul>
 
 </section>

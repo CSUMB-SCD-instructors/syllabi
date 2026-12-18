@@ -132,7 +132,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-chapter="OSTEP 53" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/security-intro.pdf" data-last-updated="2026-12-03 11:10" class="quarto-title-block center">
+<section id="title-slide" data-chapter="OSTEP 53" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/security-intro.pdf" data-last-updated="2026-12-17 17:12" class="quarto-title-block center">
   <h1 class="title">Introduction to Security</h1>
   <p class="subtitle">OSTEP 53</p>
 
@@ -350,16 +350,13 @@ Many servers run databases in separate processes
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
-<li>Security is essential to any system
-<ul>
-<li>Virtualization and sharing are useful, but they create policy decisions that the OS must enforce</li>
-</ul></li>
-<li>The security goals are <strong>confidentiality</strong>, <strong>integrity</strong>, and <strong>availability</strong></li>
-<li>Good security comes from simple mechanisms, careful checks, and designs people can actually use</li>
+<li><strong>The OS already controls the resources</strong>, so it’s the natural place to enforce security policy</li>
+<li><strong>Goals</strong>: confidentiality (secret), integrity (correct), availability (up and running)</li>
+<li><strong>Trade-offs</strong>: protect the system without making it unusable; limit the damage when things go wrong</li>
+<li><strong>Key principles</strong>: keep it simple, fail-safe defaults, complete mediation, least privilege</li>
+<li><strong>Weakest link</strong> breaks first – a strong hash doesn’t save the password “password”</li>
+<li><strong>Risky system calls</strong> (new processes, memory access, network) are where the OS must check</li>
 </ul>
-<div class="payoff">
-<p>As with everything in OS: focus on what works, and make sure it still works when things go wrong.</p>
-</div>
 
 </section>
     </div>

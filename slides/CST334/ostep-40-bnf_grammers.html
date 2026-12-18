@@ -198,7 +198,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-12-03 11:10" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-12-17 17:12" class="quarto-title-block center">
   <h1 class="title">BNF Grammars</h1>
 
 <div class="quarto-title-authors">
@@ -386,6 +386,16 @@ Sam Ogden
 <div class="parse-me">
 <p><code>1 + x +</code></p>
 </div>
+</section>
+<section id="summary" class="slide level2">
+<h2>Summary</h2>
+<ul>
+<li>A <strong>language</strong> is a set of strings – often infinite, so we can’t just list them</li>
+<li>A <strong>BNF grammar</strong> is a recipe: <span class="nonterminal">non-terminals</span>, <span class="terminal">terminals</span>, and <span class="bnf">productions</span></li>
+<li><strong>Generating</strong>: start at the start symbol, replace <span class="nonterminal">non-terminals</span> until only <span class="terminal">terminals</span> remain</li>
+<li><strong>Recursive rules</strong> let a short grammar describe an infinite language</li>
+<li><strong>Parsing</strong> asks the reverse: can this grammar build this string?</li>
+</ul>
 
 </section></section>
     </div>

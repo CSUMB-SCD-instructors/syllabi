@@ -132,7 +132,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-chapter="OSTEP 54" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/security-authentication.pdf" data-last-updated="2026-12-03 11:10" class="quarto-title-block center">
+<section id="title-slide" data-chapter="OSTEP 54" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/security-authentication.pdf" data-last-updated="2026-12-17 17:12" class="quarto-title-block center">
   <h1 class="title">Authentication</h1>
   <p class="subtitle">OSTEP 54</p>
 
@@ -325,9 +325,9 @@ Rainbow Table illustration presented at Crypto 2003
 <p>Are these the same cat?</p>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p><img data-src="assets/ostep-54-authentication/slide21-image7.png"></p>
+<p><img data-src="assets/ostep-54-authentication/slide21-image7.png" style="max-height:600px"></p>
 </div><div class="column" style="width:50%;">
-<p><img data-src="assets/ostep-54-authentication/slide21-image8.png"></p>
+<p><img data-src="assets/ostep-54-authentication/slide21-image8.png" style="max-height:600px"></p>
 </div></div>
 </section>
 <section id="sensitivity" class="slide level2">
@@ -356,7 +356,7 @@ Rainbow Table illustration presented at Crypto 2003
 <li>Multi-Factor Authentication</li>
 </ul>
 </div><div class="column" style="width:58%;">
-<p><img data-src="assets/ostep-54-authentication/slide18-image6.png"></p>
+<p><img data-src="assets/ostep-54-authentication/slide18-image6.png" style="max-height:600px"></p>
 </div></div>
 </section>
 <section id="how-to-design-a-system" class="slide level2">
@@ -383,14 +383,12 @@ Rainbow Table illustration presented at Crypto 2003
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
-<li>Three main authentication methods:
-<ul>
-<li>what you know</li>
-<li>what you have</li>
-<li>what you are</li>
-</ul></li>
-<li>These work best when combined</li>
-<li>Need to balance strictness and usability</li>
+<li><strong>Three kinds of evidence</strong>: what you know, what you have, what you are</li>
+<li><strong>Passwords</strong>: store a <strong>hash</strong>, never the password; check by hashing the attempt and comparing</li>
+<li><strong>Salt</strong>: a per-user extra value hashed with the password – defeats precomputed (rainbow-table) attacks</li>
+<li><strong>Things you have</strong> can be lost, stolen, or shared</li>
+<li><strong>Biometrics</strong> must balance too strict vs.&nbsp;too relaxed – context decides</li>
+<li><strong>Combine factors</strong> (MFA) that fail in different ways – layers, like Swiss cheese</li>
 </ul>
 
 </section>

@@ -198,7 +198,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-12-03 11:10" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-12-17 17:39" class="quarto-title-block center">
   <h1 class="title">Predictive Parsing (2)</h1>
 
 <div class="quarto-title-authors">
@@ -699,6 +699,17 @@ Sam Ogden
 <span id="cb1-15"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
+<section id="rewriting-bnf-for-predictive-parsing" class="slide level2">
+<h2>Rewriting BNF for predictive parsing</h2>
+<p>For every non-terminal in the grammar, we want <strong>either</strong>:</p>
+<ul>
+<li>only one production for it, <strong>or</strong></li>
+<li>every production starts with a terminal token (maybe <code>""</code> on its own), and those tokens are all different</li>
+</ul>
+<div class="payoff">
+<p>Then the next token always tells the parser which production to use.</p>
+</div>
+</section>
 <section id="transforming-a-bnf-grammar" class="slide level2">
 <h2>Transforming a BNF grammar</h2>
 <p>Last lecture, we learned how to deal with:</p>
@@ -773,19 +784,8 @@ Sam Ogden
 </div>
 </div>
 </section>
-<section id="rewriting-bnf-for-predictive-parsing" class="slide level2">
-<h2>Rewriting BNF for predictive parsing</h2>
-<p>For every non-terminal in the grammar, we want <strong>either</strong>:</p>
-<ul>
-<li>only one production for it, <strong>or</strong></li>
-<li>every production starts with a terminal token (maybe <code>""</code> on its own), and those tokens are all different</li>
-</ul>
-<div class="payoff">
-<p>Then the next token always tells the parser which production to use.</p>
-</div>
-</section>
-<section id="exercise-left-factoring-1" class="slide level2">
-<h2>Exercise: left factoring</h2>
+<section id="exercise-left-factoring-2" class="slide level2">
+<h2>Exercise: left factoring (2)</h2>
 <div class="grammar">
 <p><span class="nonterminal">prog</span> <span class="bnf">::=</span> <span class="nonterminal">stmt</span> <span class="bnf">|</span> <span class="nonterminal">stmt</span> <span class="terminal">;</span> <span class="nonterminal">prog</span></p>
 <p><span class="nonterminal">stmt</span> <span class="bnf">::=</span> <span class="terminal">ID</span> <span class="terminal">=</span> <span class="nonterminal">expr</span> <span class="bnf">|</span> <span class="terminal">ID</span> <span class="terminal">(</span> <span class="nonterminal">expr</span> <span class="terminal">)</span></p>
@@ -859,13 +859,12 @@ Sam Ogden
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
-<li>A parse tree shows how a string can be derived from a BNF grammar</li>
-<li>To use predictive parsing, a grammar must be in a certain form. Tools to get it there:
-<ul>
-<li>eliminate left recursion</li>
-<li>left factoring</li>
-<li>expanding non-terminals</li>
-</ul></li>
+<li><strong>Parse tree</strong>: root = start symbol, children = one production, leaves = terminals</li>
+<li><strong>Ambiguous grammar</strong>: some string has two parse trees (<code>1 + 3 * 4</code> → 13 or 16) – avoid it</li>
+<li><strong>Target form</strong>: each non-terminal has one production, or productions that start with different terminals</li>
+<li><strong>Left factoring</strong>: pull out a shared prefix – <code>a B | a C</code> → <code>a E</code>, <code>E ::= B | C</code></li>
+<li><strong>Expanding a non-terminal</strong>: substitute its productions in place to expose the first terminal</li>
+<li><strong>Check the language</strong> didn’t change after every transform</li>
 </ul>
 
 </section>

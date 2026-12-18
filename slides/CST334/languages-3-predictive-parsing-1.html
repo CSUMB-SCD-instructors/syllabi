@@ -198,7 +198,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-12-03 11:10" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-12-17 17:12" class="quarto-title-block center">
   <h1 class="title">Predictive Parsing (1)</h1>
 
 <div class="quarto-title-authors">
@@ -372,10 +372,11 @@ void stmt() {
 <li>match on token DONE (end of input)</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode c code-with-copy"><code class="sourceCode c"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> parser<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a>  Tokenizer t <span class="op">=</span> init__tokenizer<span class="op">(</span>str_to_parse<span class="op">);</span></span>
-<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a>  Stmt<span class="op">*</span> e <span class="op">=</span> parse_stmt<span class="op">(&amp;</span>t<span class="op">);</span></span>
-<span id="cb1-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(</span>is_done<span class="op">(</span>t<span class="op">))</span> <span class="op">{</span> printf<span class="op">(</span><span class="st">"Success!"</span><span class="op">);</span> <span class="op">}</span></span>
-<span id="cb1-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a>  next_token<span class="op">();</span>            <span class="co">// read the first token</span></span>
+<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a>  stmt<span class="op">();</span>                  <span class="co">// start symbol</span></span>
+<span id="cb1-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="op">(</span>token <span class="op">==</span> DONE<span class="op">)</span> <span class="op">{</span> printf<span class="op">(</span><span class="st">"Success!"</span><span class="op">);</span> <span class="op">}</span></span>
+<span id="cb1-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="cf">else</span> <span class="op">{</span> error<span class="op">(</span><span class="st">"syntax error"</span><span class="op">);</span> <span class="op">}</span></span>
+<span id="cb1-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="example-function-for-stmt" class="slide level2">
 <h2>Example: function for ‘stmt’</h2>
@@ -542,8 +543,12 @@ void stmt() {
 <section id="summary" class="slide level2">
 <h2>Summary</h2>
 <ul>
-<li>Predictive parsing is a simple kind of parser that is based directly on a BNF grammar</li>
-<li>But you may need to modify a BNF grammar to allow predictive parsing to be used</li>
+<li><strong>One function per non-terminal</strong>; start by calling the start symbol’s function</li>
+<li><strong>Lookahead picks the production</strong>: <code>switch</code> on the current token</li>
+<li><strong>Mimic the right-hand side</strong>: <code>match()</code> each terminal, call the function for each non-terminal</li>
+<li><strong>Left recursion → right recursion</strong>: <code>A ::= A α | β</code> becomes <code>A ::= β R</code>, <code>R ::= α R | ""</code></li>
+<li><strong>Empty production</strong> <code>""</code> = the <code>default</code> case</li>
+<li><strong>Transform the grammar</strong> only in ways that keep the language the same</li>
 </ul>
 
 </section>

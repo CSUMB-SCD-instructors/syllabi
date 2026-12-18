@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="ostep-31-41-semaphores_files/libs/clipboard/clipboard.min.js"></script>
+<script src="ostep-31-41-semaphores_files/libs/quarto-html/tabby.min.js"></script>
+<script src="ostep-31-41-semaphores_files/libs/quarto-html/popper.min.js"></script>
+<script src="ostep-31-41-semaphores_files/libs/quarto-html/tippy.umd.min.js"></script>
+<link href="ostep-31-41-semaphores_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ostep-31-41-semaphores_files/libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="ostep-31-41-semaphores_files/libs/quarto-html/quarto-syntax-highlighting-acf12a64177840b8d86f2d4f01b2e9fb.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.37">
+
+  <meta name="author" content="Sam Ogden (slides by Glenn Bruns)">
+  <title>Semaphores</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="ostep-31-41-semaphores_files/libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="ostep-31-41-semaphores_files/libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="ostep-31-41-semaphores_files/libs/revealjs/dist/theme/quarto-c408956c76a5cf1a4dc28f529f3d2fca.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link href="ostep-31-41-semaphores_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="ostep-31-41-semaphores_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="ostep-31-41-semaphores_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="ostep-31-41-semaphores_files/libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="ostep-31-41-semaphores_files/libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="ostep-31-41-semaphores_files/libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-chapter="OSTEP 31" data-chapter-url="https://pages.cs.wisc.edu/~remzi/OSTEP/threads-sema.pdf" data-last-updated="2026-12-17 17:39" class="quarto-title-block center">
+  <h1 class="title">Semaphores</h1>
+  <p class="subtitle">Chapter 31</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Sam Ogden (slides by Glenn Bruns) 
+</div>
+</div>
+</div>
+
+</section>
+<section id="draft" class="title-slide slide level1 draft-slide center">
+<h1>DRAFT</h1>
+<p>This slide deck is still under active development. Expect changes before it is finalized.</p>
+</section>
+
+<section id="learning-outcomes" class="slide level2">
+<h2>Learning outcomes</h2>
+<p>After this lecture, you should be able to:</p>
+<ul>
+<li>Explain how semaphores work (wait/decrement and signal/increment)</li>
+<li>Write simple code using semaphores for mutual exclusion and signaling</li>
+<li>List the pros and cons of semaphores vs.&nbsp;locks and condition variables</li>
+</ul>
+<aside class="notes">
+<p>Most of the material on these slides comes directly from <em>The Little Book of Semaphores</em>, by Allen B. Downey.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="execution-paths" class="slide level2">
+<h2>Execution paths</h2>
+<div class="columns">
+<div class="column" style="width:30%;">
+<p>thread A</p>
+<pre class="text"><code>a1   x = 5
+a2   print x</code></pre>
+</div><div class="column" style="width:30%;">
+<p>thread B</p>
+<pre class="text"><code>b1   x = 7</code></pre>
+</div></div>
+<div class="box">
+<p>The value that gets printed depends on the “execution path”.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p>We can write an execution path like this:</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>A</th>
+<th>B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>x=5</code></td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td><code>x=7</code></td>
+</tr>
+<tr class="odd">
+<td><code>print x</code></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>or like this: <code>a1 &lt; b1 &lt; a2</code></p>
+</div><div class="column" style="width:55%;">
+<div class="exercise">
+<ul>
+<li>What path gives output 5 and final value 5?</li>
+<li>What path gives output 7 and final value 7?</li>
+<li>Is there a path that gives output 7 and final value 5?</li>
+</ul>
+</div>
+</div></div>
+</section>
+<section id="should-we-care-about-semaphores" class="slide level2">
+<h2>Should we care about semaphores?</h2>
+<ul>
+<li>A “super” synchronization variable: it replaces locks <strong>and</strong> condition variables</li>
+<li>Supported by pthreads, and used a lot in OS kernels</li>
+<li>But one primitive does two jobs – locking and waiting – so the intent is implicit</li>
+</ul>
+<div class="payoff">
+<p>With locks and CVs it’s clear what you’re doing; semaphores make you keep more state in your head</p>
+</div>
+</section>
+<section id="semaphore-coverage-in-our-class" class="slide level2">
+<h2>Semaphore coverage in our class</h2>
+<ul>
+<li>We’ll solve a bunch of small programming puzzles</li>
+</ul>
+<p><br></p>
+<div class="box">
+<p>The Little Book of Semaphores is free! <a href="http://greenteapress.com/semaphores/" class="uri">http://greenteapress.com/semaphores/</a></p>
+</div>
+</section>
+<section id="semaphores-from-downey" class="slide level2">
+<h2>Semaphores (from Downey)</h2>
+<div class="box">
+<p>A semaphore is like an integer, but with three differences:</p>
+<ol type="1">
+<li>When you create a semaphore, you can initialize it to any value, but afterward there are only two operations you can perform
+<ul>
+<li>increment (<strong>signal</strong>)</li>
+<li>decrement (<strong>wait</strong>)</li>
+</ul></li>
+<li>When a thread decrements the semaphore, if the result is negative, the thread blocks itself and can’t continue until another thread increments the semaphore</li>
+<li>When a thread increments the semaphore, if there are threads waiting, one of them gets unblocked – even if the value is still negative</li>
+</ol>
+</div>
+</section>
+<section id="alternative-definition-of-decrement" class="slide level2">
+<h2>Alternative definition of decrement</h2>
+<div class="box">
+<p>If the value of the semaphore is &gt; 0, it is decremented, and the operation returns right away.</p>
+<p>If the value of the semaphore is 0, then the operation blocks until it becomes possible to perform the decrement.</p>
+</div>
+<p>This is the original definition (by Dijkstra). The Downey book and our textbook use the other definition. The Wikipedia page uses yet another.</p>
+</section>
+<section id="semaphore-syntax" class="slide level2">
+<h2>Semaphore syntax</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><br></p>
+<pre class="text"><code>sem = Semaphore(1)
+sem.signal()   // i.e. increment
+sem.wait()     // i.e. decrement</code></pre>
+</div><div class="column" style="width:50%;">
+<div class="box">
+<p><strong>Points to remember:</strong></p>
+<ul>
+<li>before a wait, we don’t know if a thread will block</li>
+<li>after a signal, both threads will run concurrently – no way to know which will run right away</li>
+<li>when a signal occurs, no threads might be waiting</li>
+</ul>
+</div>
+</div></div>
+</section>
+<section id="example-the-signal-pattern" class="slide level2">
+<h2>Example: the “signal” pattern</h2>
+<p>Assume semaphore <code>sem</code> has <strong>initial value 0</strong>.</p>
+<div class="columns">
+<div class="column" style="width:35%;">
+<p>thread A</p>
+<pre class="text"><code>1   statement a1
+2   sem.signal()</code></pre>
+</div><div class="column" style="width:35%;">
+<p>thread B</p>
+<pre class="text"><code>1   sem.wait()
+2   statement b2</code></pre>
+</div></div>
+<p>Steps are named by thread and line: a2 is A’s <code>sem.signal()</code>, b1 is B’s <code>sem.wait()</code>.</p>
+<div class="exercise">
+<p>What happens?</p>
+</div>
+<div class="fragment">
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="box">
+<p>All possible execution paths:</p>
+<ul>
+<li>a1 &lt; a2 &lt; b1 &lt; b2</li>
+<li>a1 &lt; b1 &lt; a2 &lt; b2</li>
+<li>b1 &lt; a1 &lt; a2 &lt; b2</li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="exercise">
+<p>Does a1 always happen before b1?</p>
+</div>
+</div></div>
+</div>
+</section>
+<section id="puzzle-how-to-do-mutual-exclusion" class="slide level2">
+<h2>Puzzle: how to do mutual exclusion?</h2>
+<div class="columns">
+<div class="column" style="width:35%;">
+<p>thread A</p>
+<pre class="text"><code>count = count + 1</code></pre>
+</div><div class="column" style="width:35%;">
+<p>thread B</p>
+<pre class="text"><code>count = count + 1</code></pre>
+</div></div>
+<div class="exercise">
+<p>Exercise: write code that will ensure mutually exclusive access to shared variable <code>count</code></p>
+</div>
+</section>
+<section id="hint-and-solution" class="slide level2">
+<h2>Hint and solution</h2>
+<p>hint: <code>sem = Semaphore(1)</code></p>
+<div class="fragment">
+<div class="columns">
+<div class="column" style="width:35%;">
+<p>thread A</p>
+<pre class="text"><code>sem.wait()
+   // critical section
+   count = count + 1
+sem.signal()</code></pre>
+</div><div class="column" style="width:35%;">
+<p>thread B</p>
+<pre class="text"><code>sem.wait()
+   // critical section
+   count = count + 1
+sem.signal()</code></pre>
+</div></div>
+<div class="payoff">
+<p>A “symmetric” solution</p>
+</div>
+</div>
+</section>
+<section id="puzzle-n-concurrent-access" class="slide level2">
+<h2>Puzzle: n-concurrent access</h2>
+<div class="columns">
+<div class="column" style="width:35%;">
+<p>thread A1</p>
+<pre class="text"><code>count = count + 1</code></pre>
+</div><div class="column" style="width:35%;">
+<p>thread A2</p>
+<pre class="text"><code>count = count + 1</code></pre>
+</div><div class="column" style="width:30%;">
+<p><br></p>
+<p><strong>…</strong></p>
+</div></div>
+<div class="exercise">
+<p>Exercise: write code that will ensure at most n threads can be in the critical section at the same time.</p>
+</div>
+<div class="box">
+<p>Side question: would <code>count++</code> actually be good for this?</p>
+</div>
+</section>
+<section id="hint-and-solution-1" class="slide level2">
+<h2>Hint and solution</h2>
+<p>hint: <code>sem = Semaphore(n)</code></p>
+<div class="fragment">
+<div class="columns">
+<div class="column" style="width:45%;">
+<pre class="text"><code>sem.wait()
+   // critical section
+   count = count + 1
+sem.signal()</code></pre>
+</div><div class="column" style="width:55%;">
+<p><br> (every thread looks like this)</p>
+</div></div>
+<div class="payoff">
+<p>You can think of the semaphore as a set of tokens. When a thread calls wait, it picks up one of the tokens. When a thread calls signal, it releases one.</p>
+</div>
+</div>
+</section>
+<section id="puzzle-how-to-rendezvous" class="slide level2">
+<h2>Puzzle: how to “rendezvous”?</h2>
+<div class="columns">
+<div class="column" style="width:35%;">
+<p>thread A</p>
+<pre class="text"><code>1   statement a1
+2   statement a2</code></pre>
+</div><div class="column" style="width:35%;">
+<p>thread B</p>
+<pre class="text"><code>1   statement b1
+2   statement b2</code></pre>
+</div></div>
+<div class="exercise">
+<p>Exercise: add semaphore(s) and wait/signal calls to guarantee <strong>a1 happens before b2</strong> and <strong>b1 happens before a2</strong>.</p>
+<p>Be sure to specify the names and initial values of your semaphore(s).</p>
+</div>
+<div class="box">
+<p><em>Syntax reminder:</em></p>
+<pre class="text"><code>sem = Semaphore(n)   // create
+sem.wait()           // dec
+sem.signal()         // inc</code></pre>
+</div>
+</section>
+<section id="hint-and-solution-2" class="slide level2">
+<h2>Hint and Solution</h2>
+<p>hint: <code>sem1 = Semaphore(0)</code>, <code>sem2 = Semaphore(0)</code></p>
+<div class="fragment">
+<div class="columns">
+<div class="column" style="width:20%;">
+<p><br> <strong>a solution:</strong></p>
+</div><div class="column" style="width:40%;">
+<p>thread A</p>
+<pre class="text"><code>1  a1
+2  sem2.signal()
+3  sem1.wait()
+4  a2</code></pre>
+</div><div class="column" style="width:40%;">
+<p>thread B</p>
+<pre class="text"><code>1  b1
+2  sem1.signal()
+3  sem2.wait()
+4  b2</code></pre>
+</div></div>
+<div class="columns">
+<div class="column" style="width:20%;">
+<p><br> <strong>alternative:</strong></p>
+</div><div class="column" style="width:40%;">
+<pre class="text"><code>1  a1
+2  sem2.signal()
+3  sem1.wait()
+4  a2</code></pre>
+</div><div class="column" style="width:40%;">
+<pre class="text"><code>1  sem2.wait()
+2  b1
+3  b2
+4  sem1.signal()</code></pre>
+</div></div>
+</div>
+</section>
+<section id="possible-rendezvous-execution-paths" class="slide level2">
+<h2>Possible rendezvous execution paths</h2>
+<div class="columns">
+<div class="column" style="width:30%;">
+<p>initialization</p>
+<pre class="text"><code>sem1 = Semaphore(0)
+sem2 = Semaphore(0)</code></pre>
+<p>thread A</p>
+<pre class="text"><code>a1
+sem2.signal()
+sem1.wait()
+a2</code></pre>
+<p>thread B</p>
+<pre class="text"><code>b1
+sem1.signal()
+sem2.wait()
+b2</code></pre>
+</div><div class="column" style="width:35%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>A</th>
+<th>B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a1</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>sem2.signal</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>b1</td>
+</tr>
+<tr class="even">
+<td>sem1.wait</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>sem1.signal</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>sem2.wait</td>
+</tr>
+<tr class="odd">
+<td>a2</td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td>b2</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column" style="width:35%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>A</th>
+<th>B</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td>b1</td>
+</tr>
+<tr class="even">
+<td>a1</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>sem2.signal</td>
+<td></td>
+</tr>
+<tr class="even">
+<td></td>
+<td>sem1.signal</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>sem2.wait</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>b2</td>
+</tr>
+<tr class="odd">
+<td>sem1.wait</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>a2</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+</div></div>
+<aside class="notes">
+<p>The original slide had thread A signal <code>sem1</code> and wait on <code>sem2</code> (the reverse of the previous slide’s solution). Both are correct; the names were swapped here so this slide traces exactly the solution just shown.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="puzzle-rendezvous-with-n-threads" class="slide level2">
+<h2>Puzzle: rendezvous with n threads?</h2>
+<p>thread</p>
+<pre class="text"><code>1   rendezvous
+2   critical point</code></pre>
+<div class="exercise">
+<p>Exercise: write code that will guarantee that no thread executes critical point until all threads have executed rendezvous.</p>
+<p>This is called a <strong>barrier</strong>.</p>
+<p>Assume each thread can access a constant <strong><em>n</em></strong>, which is the number of threads.</p>
+</div>
+<div class="box">
+<p>We will solve this problem next lecture.</p>
+</div>
+</section>
+<section id="summary" class="slide level2">
+<h2>Summary</h2>
+<ul>
+<li><strong>Semaphore</strong> = integer + two operations: <strong>wait</strong> decrements (blocks if no token is left), <strong>signal</strong> increments (wakes a waiter)</li>
+<li>The <strong>initial value</strong> picks the pattern:</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: center;">initial value</th>
+<th style="text-align: left;">pattern</th>
+<th style="text-align: left;">use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">0</td>
+<td style="text-align: left;">signal</td>
+<td style="text-align: left;">make a1 happen before b2</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1</td>
+<td style="text-align: left;">mutex</td>
+<td style="text-align: left;">one thread in the critical section</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">n</td>
+<td style="text-align: left;">multiplex</td>
+<td style="text-align: left;">at most n threads at once</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">two at 0</td>
+<td style="text-align: left;">rendezvous</td>
+<td style="text-align: left;">each thread waits for the other</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Trade-off</strong>: one primitive does locking and waiting, but locks + CVs make the intent clearer</li>
+</ul>
+
+</section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<div class="footer footer-default">
+<p>CST334 - Introduction to Operating Systems</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/search/search.js"></script>
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="ostep-31-41-semaphores_files/libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': false,
+'previewLinksAuto': false,
+'pdfSeparateFragments': true,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true,"theme":"whiteboard","boardmarkerWidth":3,"chalkWidth":3},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'fade',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'fast',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1600,
+
+        height: 900,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 6.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp('/' + window.location.host + '/');
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>

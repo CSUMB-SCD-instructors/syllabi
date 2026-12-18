@@ -132,7 +132,7 @@
   <div class="reveal">
     <div class="slides">
 
-<section id="title-slide" data-last-updated="2026-12-03 11:10" class="quarto-title-block center">
+<section id="title-slide" data-last-updated="2026-12-17 17:12" class="quarto-title-block center">
   <h1 class="title">Exam 4 Review</h1>
   <p class="subtitle">Greatest hits of the semester</p>
 
@@ -221,7 +221,7 @@ Sam Ogden
 </section>
 <section id="address-translation" class="slide level2">
 <h2>Address translation</h2>
-<div class="columns columns-divider">
+<div class="columns columns-divider" style="font-size:0.9em">
 <div class="column" style="width:40%;">
 <p><img data-src="assets/ostep-15-18-address-translation/slide04_img01.png"></p>
 </div><div class="column" style="width:60%;">
@@ -325,7 +325,7 @@ Sam Ogden
 <li>BNF describes structure; the lexer turns characters into tokens.</li>
 <li>Predictive parsing uses grammar structure and lookahead to choose productions.</li>
 <li>Know the difference between <span class="terminal">terminals</span>, <span class="nonterminal">non-terminals</span>, and <span class="bnf">productions</span>.</li>
-<li>If you can sketch an unambiguous parse tree, you parse the grammar.</li>
+<li>Be able to sketch a parse tree for a string, and spot when a grammar allows two (ambiguous).</li>
 </ul>
 </section>
 <section id="compilers-and-interpreters" class="slide level2">
@@ -351,7 +351,7 @@ Sam Ogden
 <li><strong>Authentication</strong> answers “who are you?”</li>
 <li><strong>Authorization</strong> answers “are you allowed?”</li>
 <li>Know the common <strong>authentication</strong> factors, salts, and why password hashes need help.</li>
-<li>Password hashing is about slowing attackers down, not making secrets magically safe.</li>
+<li>Password hashing slows attackers down; <strong>salts</strong> defeat precomputed (rainbow-table) attacks.</li>
 <li><strong>ACLs</strong>, <strong>capabilities</strong>, <strong>RBAC</strong>, and setuid-style examples are the big access-control mental models.</li>
 </ul>
 </div></div>
@@ -386,12 +386,62 @@ Sam Ogden
 </section>
 <section id="final-checklist" class="slide level2">
 <h2>Final checklist</h2>
-<ul>
-<li>Can you explain each <strong>mechanism</strong> in your own words?</li>
-<li>Can you compare two <strong>policies</strong> and say what each one costs?</li>
-<li>Can you identify what state the OS or runtime is protecting?</li>
-<li>Can you say why the “obvious” answer is not always the right one?</li>
-</ul>
+<div style="font-size: 0.78em">
+<table class="caption-top">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 75%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Major point</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FS implementation</td>
+<td>superblock, bitmaps, inodes, data; inode pointers find a file’s blocks</td>
+</tr>
+<tr class="even">
+<td>FS access</td>
+<td>trace what each operation changes: inodes, bitmaps, directory entries</td>
+</tr>
+<tr class="odd">
+<td>BNF grammars</td>
+<td>a grammar is a recipe that generates a language</td>
+</tr>
+<tr class="even">
+<td>Lexical analysis</td>
+<td>characters → tokens, so the parser sees <code>ID</code>, <code>NUM</code>, …</td>
+</tr>
+<tr class="odd">
+<td>Predictive parsing</td>
+<td>one function per non-terminal; lookahead picks the production</td>
+</tr>
+<tr class="even">
+<td>Compilers &amp; interpreters</td>
+<td>compiler <code>emit()</code>s code; interpreter <code>eval()</code>s it directly</td>
+</tr>
+<tr class="odd">
+<td>Security intro</td>
+<td>the OS controls the resources, so it enforces policy (CIA goals)</td>
+</tr>
+<tr class="even">
+<td>Authentication</td>
+<td>know / have / are; store <strong>salted</strong> hashes</td>
+</tr>
+<tr class="odd">
+<td>Access control</td>
+<td>ACLs live on objects; capabilities are held by subjects</td>
+</tr>
+<tr class="even">
+<td>Cryptography</td>
+<td>match the tool to the goal; asymmetric to share a key, symmetric for speed</td>
+</tr>
+</tbody>
+</table>
+</div>
 
 </section>
     </div>
